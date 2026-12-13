@@ -127,6 +127,36 @@ A missing record, absent scorer key, explicit unscored value (`NaN`) and sample 
 
 If you need help deciding whether a coverage gap should block a release, [request a paid evaluation diagnosis from Hermes Labs](https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief). Describe the release decision, the expected case count and the discrepancy. Keep raw logs and private case IDs local.
 
+## Which cases did both Pydantic Evals runs score?
+
+A judge times out on a different case in each run. The reported mean rises from 0.333 to 0.667. **Only 2 of 4 planned cases have scores in both runs.** Their scores stay at 0 and 1, so the mean on those same cases stays at 0.5.
+
+Run the [four-case example](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/pydantic_overlap.py) from the source checkout with [uv](https://docs.astral.sh/uv/). It installs Pydantic Evals 2.81.0 and Eval Coverage Check 0.3.0 in an isolated environment. The example uses a local evaluator and synthetic timeouts. No API key or model is needed.
+
+```sh
+uv run --no-project examples/pydantic_overlap.py
+```
+
+| Case | Before | After | Included in paired mean |
+| --- | --- | --- | --- |
+| a | 0 | Timeout | No |
+| b | 0 | 0 | Yes |
+| c | 1 | 1 | Yes |
+| d | Timeout | 1 | No |
+
+To check your own two reports in the same environment, supply names from the original dataset before either run. Verify that each name still denotes the same inputs and that the score has the same meaning.
+
+```python
+from examples.pydantic_overlap import paired_coverage
+
+counts = paired_coverage(before, after, planned_names, "judge")
+print(counts["paired"], "of", counts["planned"], "cases paired")
+```
+
+This example compares one numeric score per case. It excludes a case from a side if **any** evaluator failed there, even when another evaluator returned a score. A missing score key also excludes that side, so check the spelling. With no overlap, paired means and the change count are null. The helper rejects repeats, duplicate or unplanned names, task failures and report-level evaluator failures. It counts exact score changes without estimating significance. A paired mean describes only the overlap.
+
+Inspired by the [paired coverage question in Pydantic AI](https://github.com/pydantic/pydantic-ai/issues/11257#issuecomment-7659673881).
+
 ## Other producers and limits
 
 - [Promptfoo replay](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/promptfoo) shows one real Echo assertion failure and a separately missing case. It is scoped to that suite.
