@@ -28,6 +28,32 @@ eval-coverage-check pair demo/before.eval demo/after.eval demo/planned.json matc
 
 The receipt reports `ci=1`, `ic=1`, `missing=0` and `withheld=0`. Exit **0** means both cases had comparable labels. If a regression should block your release, apply that policy separately to `ci`.
 
+## Filter regressions in a DataFrame
+
+After running the demo, install `pandas==3.1.2` in the same Python 3.12 environment.
+Start a Python session at the repository root and run this example.
+
+```python
+from examples.inspect_frame import comparison_frame
+
+cases = comparison_frame("demo/before.eval", "demo/after.eval", "demo/planned.json", "match")
+regressions = cases[cases.delta == -1]
+unresolved = cases[cases.delta.isna()]
+print(cases)
+```
+
+Open `cases` in a DataFrame viewer or filter it in Python. Case `a` regressed
+(−1) and case `b` improved (+1). Zero means an unchanged C/I result.
+Check `unresolved` before interpreting any totals. The [example](inspect_frame.py)
+leaves the change blank for missing pairs, numeric grades and other withheld
+results. A held comparison suppresses every delta. Avoid summing the column
+without checking coverage because pandas can skip missing values.
+
+The planned roster sets the order and keeps cases missing from both logs.
+Use `id`, `id_type` and `epoch` together when looking up a row. The table
+includes local case identifiers. Keep it private and share the CLI summary
+if you need an aggregate receipt.
+
 ## Check a numeric scorer
 
 ```sh
