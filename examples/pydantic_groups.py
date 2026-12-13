@@ -2,8 +2,9 @@
 # requires-python = ">=3.12"
 # dependencies = ["eval-coverage-check==0.3.0", "pydantic-evals==2.81.0"]
 # ///
-"""Count confirmed assertion passes against an independent language roster."""
+"""Check a required assertion against a plan, optionally grouped by language."""
 
+import argparse
 import json
 from collections import Counter, defaultdict
 from statistics import mean
@@ -14,11 +15,11 @@ from pydantic_evals.evaluators import Evaluator
 from eval_coverage_check import audit
 
 
-def _summary(states, minimum):
+def _summary(states, minimum=None):
     n = sum(states.values())
     passed = states["pass"]
     observed = passed + states["fail"]
-    return {
+    counts = {
         "planned": n,
         "passed": passed,
         "failed_assertion": states["fail"],
@@ -28,35 +29,30 @@ def _summary(states, minimum):
         "missing_case": states["missing_record"],
         "observed_pass_rate": passed / observed if observed else None,
         "confirmed_per_planned": passed / n,
-        "below_minimum": n < minimum,
     }
+    if minimum is not None:
+        counts["below_minimum"] = n < minimum
+    return counts
 
 
-def by_language(report, roster, assertion, *, minimum=3):
-    """roster is a sequence of (unique case name, language) pairs saved before the run."""
+def _states(report, plan, assertion, *, languages=None):
     if report.report_evaluator_failures:
         raise ValueError("Resolve report evaluator failures first")
-    if type(minimum) is not int or minimum < 1:
-        raise ValueError("Use a positive minimum planned count")
-    if not isinstance(roster, (list, tuple)):
-        raise ValueError("Supply the original roster")
-    plan, languages = [], {}
-    for pair in roster:
-        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
-            raise ValueError("Expected case name and language")
-        name, language = pair
-        if not all(isinstance(x, str) and x.strip() for x in pair):
-            raise ValueError("Use nonempty case names and language labels")
-        plan.append({"id": name, "epoch": 1})
-        languages[name] = language
-
+    if not isinstance(plan, (list, tuple)) or not all(
+        isinstance(name, str) and name.strip() for name in plan
+    ):
+        raise ValueError("Supply the original list of case names")
+    if not isinstance(assertion, str) or not assertion.strip():
+        raise ValueError("Supply one assertion name")
     records, crashed = [], set()
     for rows, task_error in ((report.cases, False), (report.failures, True)):
         for case in rows:
             if case.source_case_name is not None:
                 raise ValueError("Repeated cases need a reduction policy")
-            if (case.name not in languages or not isinstance(case.metadata, dict)
-                    or case.metadata.get("language") != languages[case.name]):
+            if languages is not None and (
+                case.name not in languages or not isinstance(case.metadata, dict)
+                or case.metadata.get("language") != languages[case.name]
+            ):
                 raise ValueError("Unexpected case or language mismatch")
             outcome = "no_scorer_result"
             if task_error:
@@ -74,16 +70,43 @@ def by_language(report, roster, assertion, *, minimum=3):
     checked = audit({
         "schema_version": 1,
         "run": {"id": "pydantic-evals", "attempt": "1", "scorer": assertion},
-        "planned": plan,
+        "planned": [{"id": name, "epoch": 1} for name in plan],
         "records": records,
     })
     if checked["summary"]["status"] == "held":
         raise ValueError("Duplicate or unexpected records")
+    return {
+        row["id"]: "task_error" if row["id"] in crashed else row["state"]
+        for row in checked["details"]
+    }
+
+
+def required_assertion(report, plan, assertion):
+    """Require an explicit, error-free True for each planned name in one run."""
+    states = Counter(_states(report, plan, assertion).values())
+    counts = _summary(states)
+    return {**counts, "met": counts["passed"] == counts["planned"]}
+
+
+def by_language(report, roster, assertion, *, minimum=3):
+    """roster is a sequence of (unique case name, language) pairs saved before the run."""
+    if type(minimum) is not int or minimum < 1:
+        raise ValueError("Use a positive minimum planned count")
+    if not isinstance(roster, (list, tuple)):
+        raise ValueError("Supply the original roster")
+    plan, languages = [], {}
+    for pair in roster:
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            raise ValueError("Expected case name and language")
+        name, language = pair
+        if not all(isinstance(x, str) and x.strip() for x in pair):
+            raise ValueError("Use nonempty case names and language labels")
+        plan.append(name)
+        languages[name] = language
+
     groups = defaultdict(Counter)
     total = Counter()
-    for row in checked["details"]:
-        name = row["id"]
-        state = "task_error" if name in crashed else row["state"]
+    for name, state in _states(report, plan, assertion, languages=languages).items():
         groups[languages[name]][state] += 1
         total[state] += 1
 
@@ -118,5 +141,42 @@ def demo():
     return by_language(dataset.evaluate_sync(echo, progress=False), roster, "match")
 
 
+SCENARIOS = ("pass", "fail", "omit", "omit-all")
+
+
+def required_demo(scenario):
+    """Keep four quality assertions per case and vary the essential check."""
+    if scenario not in SCENARIOS:
+        raise ValueError("Unknown scenario")
+    plan = [f"item-{i}" for i in range(20)]
+
+    class Checks(Evaluator):
+        def evaluate(self, ctx):
+            values = {f"quality_{i}": True for i in range(4)}
+            if scenario == "omit-all" or (scenario == "omit" and ctx.inputs < 4):
+                return values
+            values["essential"] = not (scenario == "fail" and ctx.inputs < 4)
+            return values
+
+    dataset = Dataset(
+        name="required",
+        cases=[Case(name=name, inputs=i) for i, name in enumerate(plan)],
+        evaluators=[Checks()],
+    )
+    report = dataset.evaluate_sync(str, progress=False)
+    observed = [a.value for case in report.cases for a in case.assertions.values()]
+    return {
+        "all_assertions": {"passed": sum(observed), "observed": len(observed)},
+        "essential": required_assertion(report, plan, "essential"),
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps(demo(), indent=2, allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--required", choices=SCENARIOS,
+                        help="Run the required assertion example. Exit 1 if unmet.")
+    scenario = parser.parse_args().required
+    result = required_demo(scenario) if scenario else demo()
+    print(json.dumps(result, indent=2, allow_nan=False))
+    if scenario and not result["essential"]["met"]:
+        raise SystemExit(1)

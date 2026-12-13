@@ -1,9 +1,13 @@
+import json
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 from importlib.util import find_spec
 from types import SimpleNamespace as Row
 
 if find_spec("pydantic_evals"):
-    from examples.pydantic_groups import by_language, demo
+    from examples.pydantic_groups import by_language, demo, required_assertion, required_demo
 
 
 def case(name, value=True, lang="en", error=False):
@@ -70,3 +74,55 @@ class LanguageTests(unittest.TestCase):
         for minimum in (0, True, 1.5):
             with self.assertRaises(ValueError):
                 by_language(report(), plan, "match", minimum=minimum)
+
+
+@unittest.skipUnless(find_spec("pydantic_evals"), "optional Pydantic Evals example")
+class RequiredTests(unittest.TestCase):
+    def test_native_denominators(self):
+        for mode, passes, observed, essential, fails, absent, rate, met in [
+            ("pass", 100, 100, 20, 0, 0, 1.0, True),
+            ("fail", 96, 100, 16, 4, 0, 0.8, False),
+            ("omit", 96, 96, 16, 0, 4, 1.0, False),
+            ("omit-all", 80, 80, 0, 0, 20, None, False),
+        ]:
+            with self.subTest(mode=mode):
+                self.assertEqual(required_demo(mode), {
+                    "all_assertions": {"passed": passes, "observed": observed},
+                    "essential": {
+                        "planned": 20, "passed": essential, "failed_assertion": fails,
+                        "task_errors": 0, "evaluator_errors": 0, "missing_case": 0,
+                        "absent_assertion": absent, "observed_pass_rate": rate,
+                        "confirmed_per_planned": essential / 20, "met": met,
+                    },
+                })
+
+    def test_errors_and_missing_cases_are_unconfirmed(self):
+        run = report(case("a", error=True), case("b", None), crashes=[case("c")])
+        result = required_assertion(run, ["a", "b", "c", "d"], "match")
+        self.assertEqual(result, {
+            "planned": 4, "passed": 0, "failed_assertion": 0,
+            "task_errors": 1, "evaluator_errors": 1, "missing_case": 1,
+            "absent_assertion": 1, "observed_pass_rate": None,
+            "confirmed_per_planned": 0, "met": False,
+        })
+        self.assertNotIn("private", str(result))
+
+    def test_bad_plans_and_ambiguous_runs_raise(self):
+        repeated = case("a")
+        repeated.source_case_name = "a"
+        for plan in ([], ["a", "a"], "a", [" "], [None]):
+            with self.subTest(plan=plan), self.assertRaises(ValueError):
+                required_assertion(report(case("a")), plan, "match")
+        for run in (report(case("a", 1)), report(repeated), report(case("extra")),
+                    report(case("a"), crashes=[case("a")])):
+            with self.subTest(run=run), self.assertRaises(ValueError):
+                required_assertion(run, ["a"], "match")
+
+    def test_example_status_is_separate_from_the_base_cli(self):
+        script = Path(__file__).resolve().parents[1] / "examples" / "pydantic_groups.py"
+        for mode, code in (("pass", 0), ("fail", 1), ("omit", 1), ("omit-all", 1)):
+            with self.subTest(mode=mode):
+                run = subprocess.run([sys.executable, str(script), "--required", mode],
+                                     capture_output=True, text=True, timeout=60)
+                self.assertEqual(run.returncode, code, run.stderr)
+                self.assertEqual(json.loads(run.stdout), required_demo(mode))
