@@ -127,6 +127,29 @@ A missing record, absent scorer key, explicit unscored value (`NaN`) and sample 
 
 If you need help deciding whether a coverage gap should block a release, [request a paid evaluation diagnosis from Hermes Labs](https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief). Describe the release decision, the expected case count and the discrepancy. Keep raw logs and private case IDs local.
 
+## Did task failures change the pass rate by language?
+
+All five completed assertions pass. Two more tasks time out before the evaluator runs.
+The [local Pydantic Evals example](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/pydantic_groups.py) keeps all seven planned cases in view.
+
+| Language | Planned | Task errors | Passed / observed | Confirmed passes / planned |
+| --- | ---: | ---: | ---: | ---: |
+| English | 4 | 0 | 4/4 | 4/4 |
+| Spanish | 3 | 2 | 1/1 | 1/3 |
+| Pooled | 7 | 2 | 5/5 | 5/7 |
+
+From the source checkout, run `uv run --no-project examples/pydantic_groups.py`.
+The script pins Pydantic Evals 2.81.0 and Eval Coverage Check 0.3.0. It uses synthetic cases and needs no API key.
+
+Pooling cases gives 71.4% confirmed passes. Giving each language equal weight gives 66.7%.
+The 66.7 percentage point gap in confirmed rates comes entirely from timeouts. The two missing answers have unknown quality.
+
+To check your own single-attempt report, save unique case names and language labels before running the task.
+Pass that roster and one boolean assertion name to `by_language`. Each case must carry matching
+`metadata["language"]`. The example withholds results from cases with evaluator errors, counts task errors
+separately and keeps absent cases in the plan. It hides the gap if any group has fewer than three planned
+cases by default. This illustrative cutoff makes no statistical guarantee.
+
 ## Which cases did both Pydantic Evals runs score?
 
 A judge times out on a different case in each run. The reported mean rises from 0.333 to 0.667. **Only 2 of 4 planned cases have scores in both runs.** Their scores stay at 0 and 1, so the mean on those same cases stays at 0.5.
