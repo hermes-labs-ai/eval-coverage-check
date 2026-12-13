@@ -63,8 +63,10 @@ def log(*values, version="0.3.297"):
 class CliParity(unittest.TestCase):
     maxDiff = None
 
-    def check(self, command, status, *inputs):
+    def check(self, command, status, *inputs, strict=False, regression=False):
         code = {"complete": 0, "incomplete": 1, "held": 1, "invalid": 2}[status]
+        if regression:
+            code = 3
         script = "coverage" if command == "audit" else command
         commands = [
             ["node", BROWSER / f"check-{script}.mjs"],
@@ -81,6 +83,8 @@ class CliParity(unittest.TestCase):
                 hashes[field] = hashlib.sha256(payload).hexdigest()
             if command != "audit":
                 args.append(SCORER)
+            if strict:
+                args.insert(0, "--fail-on-regression")
             reports = []
             for cli in commands:
                 result = subprocess.run(
@@ -103,6 +107,20 @@ class CliParity(unittest.TestCase):
                     json.dumps(reports[1], sort_keys=True, indent=2),
                 )
                 return reports[0]
+
+    def test_regression_policy(self):
+        before = log("C", "I", "I", "C")
+        after = log("I", "C", "I", "C")
+        default = self.check("pair", "complete", before, after, PLAN)
+        flagged = self.check(
+            "pair", "complete", before, after, PLAN, strict=True, regression=True
+        )
+        self.assertEqual(default, flagged)
+        self.assertEqual((flagged["ci"], flagged["ic"]), (1, 1))
+        self.check("pair", "complete", before, before, PLAN, strict=True)
+        self.check("pair", "incomplete", before, log("I"), PLAN, strict=True)
+        self.check("pair", "held", before, {**after, "status": "error"}, PLAN, strict=True)
+        self.check("pair", "invalid", before, b"{", PLAN, strict=True)
 
     def test_normalized(self):
         data = normalized()

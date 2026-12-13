@@ -145,6 +145,24 @@ test("CLI emits aggregate JSON with byte hashes and bounded, private failures", 
     } else assert.equal(stderr, "");
     return stdout;
   }
+  const strict = ["--fail-on-regression", ...paths, scorer];
+  const left = log([sample(a, "C"), sample(b, "I")]);
+  const right = log([sample(b, "C"), sample(a, "I")]);
+  paths.forEach((path, n) => writeFileSync(path, [left, right, JSON.stringify([a, b])][n]));
+  const receipt = run(3, strict);
+  assert.equal(receipt, run(0));
+  assert.equal(JSON.parse(receipt).ci, 1);
+  writeFileSync(paths[1], left);
+  run(0, strict); // A stable incorrect label is not a regression.
+  writeFileSync(paths[1], log([sample(a, "C"), sample(b, "C")]));
+  run(0, strict);
+  writeFileSync(paths[1], i);
+  assert.equal(JSON.parse(run(1, strict)).ci, 1);
+  writeFileSync(paths[1], log([sample(a, "I")], "error"));
+  assert.equal(JSON.parse(run(1, strict)).status, "held");
+  writeFileSync(paths[1], "{");
+  run(2, strict);
+  run(2, ["--unknown", ...paths, scorer]);
   const roster = JSON.stringify([a]);
   const inputs = [c, i + "\n", roster];
   paths.forEach((path, n) => writeFileSync(path, inputs[n]));

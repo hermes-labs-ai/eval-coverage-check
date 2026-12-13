@@ -1,6 +1,6 @@
 # Eval Coverage Check
 
-[Python package, native .eval support and CI](https://github.com/hermes-labs-ai/eval-coverage-check#install) · Browser and JavaScript bundle 0.2.0
+[Python package, native .eval support and CI](https://github.com/hermes-labs-ai/eval-coverage-check#install) · Browser and JavaScript bundle 0.3.0
 
 Account for a frozen evaluation roster beside the scores. Inspect a full **Inspect AI 0.3.295 or 0.3.297** JSON export locally in the browser or apply the same deterministic accounting in CI. Missing records, missing scorer results, explicit unscored results, errors, duplicate identities and unknown records remain distinct.
 
@@ -39,7 +39,17 @@ Each log’s recorded `eval.packages.inspect_ai` must be exactly `0.3.295` or `0
 
 A duplicate or unplanned identity or a non-successful run holds the whole comparison. In that case every present pair is withheld. Each side’s coverage counts remain in the receipt. The CLI and browser export only aggregate evidence and file hashes. Case IDs and individual outcomes are available locally in the browser table.
 
-Exit `0` requires two error-free C or I labels for every planned case and no hold. Regressions still exit `0`. Missing or withheld cases exit `1`. Unsupported inputs, including samples with non-null `invalidation` in either export, exit `2` with no receipt. File limits apply separately to each dump.
+Exit `0` requires two error-free C or I labels for every planned case and no hold. By default, regressions still exit `0`. Missing or withheld cases exit `1`. Unsupported inputs, including samples with non-null `invalidation` in either export, exit `2` with no receipt. File limits apply separately to each dump.
+
+## Stop a build when a case regresses
+
+If two cases trade places, overall accuracy can stay flat. To flag every C → I change, run this step after exporting both logs with the same task and scorer:
+
+```sh
+node check-pair.mjs --fail-on-regression before.json after.json planned.json compare_answer > comparison.json
+```
+
+A complete comparison with at least one regression exits `3`, even if another case improves. The aggregate receipt is unchanged. Its `status` describes coverage and `ci` counts regressions. Incomplete or held comparisons still exit `1` first, and invalid input exits `2`. An unchanged I label alone does not fail this step. Use the browser’s **Regressed** filter to inspect the cases locally. Check that the runs are comparable and investigate noisy labels before treating a change as a model regression.
 
 ## Your first run
 

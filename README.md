@@ -33,13 +33,13 @@ The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/exam
 ## Install
 
 ```sh
-python -m pip install eval-coverage-check==0.2.0
+python -m pip install eval-coverage-check==0.3.0
 ```
 
 The base package reads JSON with the Python standard library. For native `.eval` files use **Python 3.11+** in a separate environment. The extra pins the official Inspect reader to 0.3.297.
 
 ```sh
-python -m pip install 'eval-coverage-check[inspect]==0.2.0'
+python -m pip install 'eval-coverage-check[inspect]==0.3.0'
 ```
 
 ## Check an Inspect run
@@ -66,9 +66,19 @@ The [offline demo](https://github.com/hermes-labs-ai/eval-coverage-check/blob/ma
 | a | C | I | `ci` 1 regression |
 | b | I | C | `ic` 1 improvement |
 
-The pair is **complete**. Regressions are a separate quality decision. `cc` and `ii` count stable labels. A missing side counts as `missing`. Any other present pair without two error-free C/I labels counts as `withheld`. A hold on either run withholds **all** present pairs. Confirm task, dataset and scorer equivalence yourself.
+The pair is **complete**. By default the comparison exits 0 despite the regression. `cc` and `ii` count stable labels. A missing side counts as `missing`. Any other present pair without two error-free C/I labels counts as `withheld`. A hold on either run withholds **all** present pairs. Confirm task, dataset and scorer equivalence yourself.
 
 [Hermes Rubric](https://github.com/hermes-labs-ai/hermes-rubric/blob/main/docs/ADAPTERS.md#inspect-ai-scorer) can score or rescore Inspect logs. To check that optional scorer, run `eval-coverage-check inspect before.eval planned.json hermes_rubric_scorer`. The demo records one 8/10 and one explicit unscored result. Numeric scores count as evidence in single runs. Comparing them requires a scale, direction and meaningful change threshold, so the C/I comparison withholds them.
+
+## Catch a regression even when accuracy stays flat
+
+With version 0.3.0, add this step to CI after exporting the two runs:
+
+```sh
+eval-coverage-check pair --fail-on-regression before.json after.json planned.json match > comparison.json
+```
+
+In the example above the step exits 3. The receipt still says `complete` because every case has two comparable labels. A stable incorrect answer alone does not trigger the flag. Incomplete or held evidence takes priority and exits 1. Investigate changed labels for scorer noise before attributing a regression to the model.
 
 ## Use it in Python
 
@@ -95,6 +105,7 @@ eval-coverage-check inspect run.json planned.json match > coverage.json
 | --- | --- | --- |
 | 0 | Complete, including scored failures | Apply your quality policy separately |
 | 1 | Incomplete or held | Read `states` and `anomalies`. Inspect local details before selecting a retry |
+| 3 | Complete with a C to I change and `--fail-on-regression` | Inspect the regressed cases locally |
 | 2 | Invalid or unsupported input, no receipt | Check version, full export, scorer and plan |
 
 A missing record, absent scorer key, explicit unscored value (`NaN`) and sample error stay distinct. A score with an error cannot complete a case. Duplicate observations make that identity ambiguous. They, unknown records and non-success run statuses hold the run. The planned denominator never changes. Duplicate plans, invalidations, null or infinite selected scores and duplicate JSON keys are rejected.
