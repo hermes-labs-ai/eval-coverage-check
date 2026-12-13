@@ -4,7 +4,7 @@
 
 [Compare two runs in your browser](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#compare) · [Native Inspect walkthrough](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md) · [Filter regressions in pandas](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md#filter-regressions-in-a-dataframe) · [Download the offline browser and Node CLI](https://github.com/hermes-labs-ai/eval-coverage-check/raw/main/browser/eval-coverage-check.zip)
 
-Accepted in the [Inspect AI extensions gallery](https://inspect.aisi.org.uk/extensions/) under [Analysis](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341). The listing links to the browser. The CLI runs independently of Inspect's scoring process.
+Open the browser comparison above and choose **Try two runs with matching totals**. The designed example shows 4 of 6 cases comparable, with one improvement and one regression. Inspect AI merged an [Analysis entry](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341) for Eval Coverage Check.
 
 ## Install
 
