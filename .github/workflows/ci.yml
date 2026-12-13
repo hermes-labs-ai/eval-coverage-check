@@ -38,3 +38,17 @@ jobs:
           python -m pip install 'inspect-ai==0.3.297' 'hermes-rubric[inspect]==1.3.1'
           python -m unittest discover -s tests -p test_inspect.py
           python examples/inspect_demo.py "$RUNNER_TEMP/demo" --verify
+      - name: Check the optional DataFrame example against both native logs
+        if: matrix.python == '3.12'
+        run: |
+          python -m pip install 'pandas==3.1.2'
+          python -m unittest discover -s tests -p test_frame.py
+          python - <<'PYTHON'
+          import os
+          from pathlib import Path
+          from examples.inspect_frame import comparison_frame
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "demo"
+          frame = comparison_frame(root / "before.eval", root / "after.eval", root / "planned.json", "match")
+          assert list(zip(frame.id, frame.delta)) == [("a", -1), ("b", 1)]
+          PYTHON
