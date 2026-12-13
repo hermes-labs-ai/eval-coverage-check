@@ -131,6 +131,8 @@ If you need help deciding whether a coverage gap should block a release, [reques
 
 A judge times out on a different case in each run. The reported mean rises from 0.333 to 0.667. **Only 2 of 4 planned cases have scores in both runs.** Their scores stay at 0 and 1, so the mean on those same cases stays at 0.5.
 
+[Guía breve en español](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/docs/es/pydantic-evals-overlap.md)
+
 Run the [four-case example](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/pydantic_overlap.py) from the source checkout with [uv](https://docs.astral.sh/uv/). It installs Pydantic Evals 2.81.0 and Eval Coverage Check 0.3.0 in an isolated environment. The example uses a local evaluator and synthetic timeouts. No API key or model is needed.
 
 ```sh
