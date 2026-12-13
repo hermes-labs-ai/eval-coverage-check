@@ -44,12 +44,24 @@ def _read_eval(data):
                 if member.filename.endswith(".json"):
                     # Reject duplicate keys before model validation discards them.
                     item = parse_input(archive.read(member), native=True)
+                    if member.filename == "header.json":
+                        # Inspect can supply a missing version or coerce "2" to 2.
+                        if type(item.get("version")) is not int or item["version"] != 2:
+                            raise InputError(
+                                "Expected explicit .eval format version 2."
+                            )
+                        if item.get("invalidated", False) is not False:
+                            raise InputError(
+                                "Invalidated Inspect logs are unsupported."
+                            )
                     # The model can coerce booleans or strings to integers.
                     if member.filename.startswith("samples/") and (
                         type(item.get("id")) not in (int, str)
                         or type(item.get("epoch")) is not int
                     ):
                         raise InputError("Invalid .eval sample identity.")
+            if "header.json" not in archive.namelist():
+                raise InputError("Expected a finalized .eval header.")
         log = read_eval_log(BytesIO(data), format="eval")
         # Python mode retains NaN for Score.unscored(). Avoid serializing
         # messages, events, attachments, and other unrelated log fields.

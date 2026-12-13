@@ -128,6 +128,10 @@ class InspectDumpTests(unittest.TestCase):
 class NativeInspectTests(unittest.TestCase):
     def test_archive_guards(self):
         for entries, message in [
+            ([("header.json", b'{"version":"2"}')], "format version"),
+            ([("header.json", b"{}")], "format version"),
+            ([("header.json", b'{"version":2,"invalidated":true}')], "Invalidated"),
+            ([("_journal/start.json", b"{}")], "finalized"),
             ([("x", b""), ("x", b"")], "Duplicate archive"),
             ([("x.json", b'{"a":1,"a":2}')], "Duplicate JSON"),
             ([("samples/a.json", b'{"id":true,"epoch":1}')], "sample identity"),
