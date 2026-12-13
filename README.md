@@ -57,6 +57,25 @@ The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/exam
 }
 ```
 
+## Where did the missing cases go?
+
+A successful run can leave an incomplete receipt. Start with the counts in the receipt, then inspect the corresponding records locally.
+
+| Signal | First check |
+| --- | --- |
+| `states.missing_record` | Compare the saved plan with the exported IDs and epochs. Preserve the difference between `1` and `"1"`. |
+| `states.no_scorer_result` | Check the exact scorer key on a sample that ran. |
+| `score_with_error_cases` | Keep the score excluded. Inspect the error and rerun the failed step as a separate attempt. |
+| `anomalies.duplicate_identities` | Check whether the export combined attempts. Separate them before comparing runs. |
+
+For a handoff, share a short description with your team. For example, the [sample receipt](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/receipt.json) supports this report:
+
+> We expected two scores from one attempt. The runner reported success. One record passed and the other was absent. Did the runner skip a case or did the export drop it?
+
+The receipt alone cannot distinguish those causes. Compare the runner's case list with the export before changing the scorer.
+
+If you need help deciding whether a gap should block a release, [send Hermes Labs a brief for a paid review](https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief). Include the runner and version, expected and observed counts, and the decision the gap affects. Keep raw logs, prompts, credentials and case identifiers private. [Scope and terms](https://hermes-labs.ai/services#offer) are agreed before work starts.
+
 ## Check an Inspect run
 
 **Before evaluating**, save the intended IDs and epochs to `planned.json` from the task definition. Keep that file fixed even if the runner stops early. Building the plan from completed samples makes absent cases invisible.
@@ -124,8 +143,6 @@ eval-coverage-check inspect run.json planned.json match > coverage.json
 | 2 | Invalid or unsupported input, no receipt | Check version, full export, scorer and plan |
 
 A missing record, absent scorer key, explicit unscored value (`NaN`) and sample error stay distinct. A score with an error cannot complete a case. Duplicate observations make that identity ambiguous. They, unknown records and non-success run statuses hold the run. The planned denominator never changes. Duplicate plans, invalidations, null or infinite selected scores and duplicate JSON keys are rejected.
-
-If you need help deciding whether a coverage gap should block a release, [request a paid evaluation diagnosis from Hermes Labs](https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief). Describe the release decision, the expected case count and the discrepancy. Keep raw logs and private case IDs local.
 
 ## Did task failures change the pass rate by language?
 
