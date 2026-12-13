@@ -6,6 +6,8 @@
 
 Open the browser comparison above and choose **Try two runs with matching totals**. The designed example shows 4 of 6 cases comparable, with one improvement and one regression. Inspect AI merged an [Analysis entry](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341) for Eval Coverage Check.
 
+**Using Pydantic Evals?** [See how 80 passing assertions can hide a required check with no results](#did-the-required-assertion-run).
+
 ## Install
 
 For JSON files on macOS, install the base CLI from the [Hermes Labs Homebrew tap](https://github.com/hermes-labs-ai/homebrew-tap/blob/main/Formula/eval-coverage-check.rb).
@@ -143,6 +145,53 @@ eval-coverage-check inspect run.json planned.json match > coverage.json
 | 2 | Invalid or unsupported input, no receipt | Check version, full export, scorer and plan |
 
 A missing record, absent scorer key, explicit unscored value (`NaN`) and sample error stay distinct. A score with an error cannot complete a case. Duplicate observations make that identity ambiguous. They, unknown records and non-success run statuses hold the run. The planned denominator never changes. Duplicate plans, invalidations, null or infinite selected scores and duplicate JSON keys are rejected.
+
+## Did the required assertion run?
+
+All 80 reported assertions pass. Did every case pass the check called `essential`?
+In the last row below, **none of the 20 planned cases returned that check**.
+The other four checks per case account for every pass.
+
+| Synthetic run | All assertions passed / observed | Essential passed / observed | Essential confirmed / planned | Example exit |
+| --- | ---: | ---: | ---: | ---: |
+| `pass` | 100/100 | 20/20 | 20/20 | 0 |
+| `fail` | 96/100 | 16/20 | 16/20 | 1 |
+| `omit` | 96/96 | 16/16 | 16/20 | 1 |
+| `omit-all` | 80/80 | No observations | 0/20 | 1 |
+
+[Inspect the pinned script](https://github.com/hermes-labs-ai/eval-coverage-check/blob/d3c524dfb694357473c99248cc0942f899ad8550/examples/pydantic_groups.py)
+before running it with uv. No checkout, model or API key is needed. The first run downloads dependencies.
+
+```sh
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/hermes-labs-ai/eval-coverage-check/d3c524dfb694357473c99248cc0942f899ad8550/examples/pydantic_groups.py --required omit-all
+```
+
+**Exit 1 is expected.** Change `omit-all` to `pass` for the passing control.
+The example adds a policy to the coverage receipt. The base CLI continues to report completeness separately from correctness.
+
+To use that policy in your own test, save the expected case names before evaluation.
+Use one attempt per case and require the selected Boolean on every planned case.
+
+```python
+from examples.pydantic_groups import required_assertion
+
+plan = [case.name for case in dataset.cases]  # unique, explicit names
+report = dataset.evaluate_sync(task)
+result = required_assertion(report, plan, "essential")
+if not result["met"]:
+    raise AssertionError(result)
+```
+
+The function lives in the example script. It counts false values, missing assertions,
+absent cases and errors separately. Even a true result accompanied by a case evaluator
+error stays unconfirmed. Repeats, duplicate or unexpected cases and report evaluator
+failures raise an error. A missing result alone cannot tell you why it is missing.
+
+The script uses Pydantic Evals 2.81.0 and Eval Coverage Check 0.3.0. It computes the pooled
+counts directly. The [upstream pooled gate](https://github.com/pydantic/pydantic-ai/blob/68c8b26cb2b41947eeb78e33d340fe6dac650117/pydantic_evals/pydantic_evals/reporting/__init__.py#L447-L453)
+is newer than 2.81.0. At that revision, `assert_passed()` accepted the two omission runs
+and rejected the four explicit failures at its default threshold. With no Boolean assertions
+of any name, it rejected the empty pool.
 
 ## Did task failures change the pass rate by language?
 
