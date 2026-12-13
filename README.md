@@ -1,0 +1,113 @@
+# Eval Coverage Check
+
+**Know what your evaluation actually measured.** Two runs can both report 50% accuracy while every answer changes. A run can also score every answer it received and quietly miss half the plan.
+
+[Compare two runs in your browser](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#compare) · [Native Inspect walkthrough](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md) · [Download the offline browser and Node CLI](https://github.com/hermes-labs-ai/eval-coverage-check/raw/main/browser/eval-coverage-check.zip)
+
+Accepted in the [Inspect AI extensions gallery](https://inspect.aisi.org.uk/extensions/) under [Analysis](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341). The listing links to the browser. The CLI runs independently of Inspect's scoring process.
+
+## One pass, one missing case
+
+Run this in the [source checkout](https://github.com/hermes-labs-ai/eval-coverage-check) with Python 3.10 or later.
+
+```sh
+python -m pip install .
+eval-coverage-check audit examples/run.json
+```
+
+The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/run.json) deliberately uses two different identifiers, integer `1` and string `"1"`. Only the integer has a score. The command exits **1**. Here are the key fields from the [exact tested receipt](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/receipt.json).
+
+```json
+{
+  "status": "incomplete",
+  "run_status": "success",
+  "planned_cases": 2,
+  "supplied_records": 1,
+  "record_present_cases": 1,
+  "unambiguous_record_cases": 1,
+  "score_without_error_cases": 1,
+  "score_with_error_cases": 0
+}
+```
+
+## Install
+
+```sh
+python -m pip install eval-coverage-check==0.2.0
+```
+
+The base package reads JSON with the Python standard library. For native `.eval` files use **Python 3.11+** in a separate environment. The extra pins the official Inspect reader to 0.3.297.
+
+```sh
+python -m pip install 'eval-coverage-check[inspect]==0.2.0'
+```
+
+## Check an Inspect run
+
+**Before evaluating**, save the intended IDs and epochs to `planned.json` from the task definition. Keep that file fixed even if the runner stops early. Building the plan from completed samples makes absent cases invisible.
+
+```json
+[{"id":"a","epoch":1},{"id":"b","epoch":1}]
+```
+
+Use the exact scorer key from the log. Choose one attempt per file.
+
+```sh
+eval-coverage-check inspect before.eval planned.json match
+eval-coverage-check pair before.eval after.eval planned.json match
+```
+
+Already have Inspect installed? Export **full** logs with `inspect log dump before.eval > before.json`. Use `before.json` in the same commands with the base package or select it in the browser. Keep dumps local. They can contain prompts, responses, credentials and private metadata.
+
+The [offline demo](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md) runs two real Inspect tasks with scripted answers, a mock model and two scorers. Both runs get one of two answers right.
+
+| Case | Before | After | Receipt |
+| --- | --- | --- | --- |
+| a | C | I | `ci` 1 regression |
+| b | I | C | `ic` 1 improvement |
+
+The pair is **complete**. Regressions are a separate quality decision. `cc` and `ii` count stable labels. A missing side counts as `missing`. Any other present pair without two error-free C/I labels counts as `withheld`. A hold on either run withholds **all** present pairs. Confirm task, dataset and scorer equivalence yourself.
+
+[Hermes Rubric](https://github.com/hermes-labs-ai/hermes-rubric/blob/main/docs/ADAPTERS.md#inspect-ai-scorer) can score or rescore Inspect logs. To check that optional scorer, run `eval-coverage-check inspect before.eval planned.json hermes_rubric_scorer`. The demo records one 8/10 and one explicit unscored result. Numeric scores count as evidence in single runs. Comparing them requires a scale, direction and meaningful change threshold, so the C/I comparison withholds them.
+
+## Use it in Python
+
+```python
+from eval_coverage_check import check, check_inspect, check_pair
+
+receipt = check("examples/run.json")["summary"]
+result = check_inspect("before.json", "planned.json", "match")
+changes = check_pair("before.json", "after.json", "planned.json", "match")
+regressions = [row for row in changes["details"] if row["transition"] == "ci"]
+```
+
+File functions return `summary` and roster-ordered `details`. Keep details private. Only the summary goes to CLI stdout. It includes the checker version and SHA-256 of the original bytes. For pairs each side identifies its adapter and checker. Recheck the same inputs and scorer to reproduce the receipt. Record the scorer separately in your run configuration. Hashes can identify known inputs and do not authenticate a plan.
+
+## CI
+
+Keep the evaluation's quality check. Add [this GitHub Actions workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/coverage.yml) for coverage, or run the same command on a trusted local runner.
+
+```sh
+eval-coverage-check inspect run.json planned.json match > coverage.json
+```
+
+| Exit | Meaning | What to do |
+| --- | --- | --- |
+| 0 | Complete, including scored failures | Apply your quality policy separately |
+| 1 | Incomplete or held | Read `states` and `anomalies`. Inspect local details before selecting a retry |
+| 2 | Invalid or unsupported input, no receipt | Check version, full export, scorer and plan |
+
+A missing record, absent scorer key, explicit unscored value (`NaN`) and sample error stay distinct. A score with an error cannot complete a case. Duplicate observations make that identity ambiguous. They, unknown records and non-success run statuses hold the run. The planned denominator never changes. Duplicate plans, invalidations, null or infinite selected scores and duplicate JSON keys are rejected.
+
+## Other producers and limits
+
+- [Promptfoo replay](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/promptfoo) shows one real Echo assertion failure and a separately missing case. It is scoped to that suite.
+- For a custom producer, pass a dictionary matching [schema 1](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/run.json) to `eval_coverage_check.audit` or save it for `audit`. Supply a run ID, attempt and scorer as strings. Optional `status` is `success`, `started`, `error` or `cancelled`. Omission reports `not_supplied`. Each observed record needs `id`, `epoch`, boolean `error` and one `outcome` of `pass`, `fail`, `scored`, `unscored` or `no_scorer_result`. Split providers, prompts, attempts and scorers before matching. In-memory audit has no source file hash.
+- Inspect log format 2 from 0.3.295 and 0.3.297 only. Full dumps and native archives are limited to 20 MiB each, including expanded archive contents. Plans and normalized files are limited to 2 MiB. Maximum 10,000 planned cases and 10,000 observations, 40 JSON nesting levels. Use positive integer epochs and exact nonblank text or safe integer IDs. Use strings for large identifiers. Negative zero is rejected.
+- Inputs stay local. No model calls, uploads or service required. An agent with shell access can already request the aggregate JSON and inspect the exit code. A separate MCP server would add a file access boundary without improving that workflow.
+
+## Source and verification
+
+The [original MIT browser tool](https://github.com/roli-lpci/hermes-labs-v2/tree/d8b0c5bffbc6c9757317f841f0e35f4e3ab9f1df/public/research/examples/eval-coverage-check) and [earlier Python reader](https://hermes-labs.ai/research/inspect-ai-score-missing-samples) inform this package. This repository maintains the browser bundle and Python implementation together. [Differential tests](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/tests/test_parity.py) check JSON receipts, hashes and exit codes across both runtimes.
+
+[Contributing](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/CONTRIBUTING.md) · [Security](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/SECURITY.md) · [MIT license](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/LICENSE)

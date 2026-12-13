@@ -1,0 +1,31 @@
+{
+  "report_schema_version": 1,
+  "checker": "hermes-eval-coverage/0.2.0",
+  "status": "incomplete",
+  "run_status": "success",
+  "planned_cases": 2,
+  "supplied_records": 1,
+  "record_present_cases": 1,
+  "unambiguous_record_cases": 1,
+  "score_without_error_cases": 1,
+  "score_with_error_cases": 0,
+  "states": {
+    "pass": 1,
+    "fail": 0,
+    "scored": 0,
+    "explicit_unscored": 0,
+    "no_scorer_result": 0,
+    "error_with_score": 0,
+    "error_with_unscored": 0,
+    "error_without_score": 0,
+    "missing_record": 1,
+    "ambiguous_record": 0
+  },
+  "anomalies": {
+    "unknown_records": 0,
+    "duplicate_identities": 0,
+    "duplicate_extra_records": 0
+  },
+  "boundary": "Coverage accounting only. Outcomes are supplied by the producer. No correctness, safety, or accuracy determination. One run, attempt, and scorer per input; attempts must not be merged. Export excludes case IDs, run metadata, and raw content.",
+  "source_sha256": "4ddc2e59e4c241ead49807dc650e3bb0453e2af78c90fcf84534e5a7e3311a9f"
+}

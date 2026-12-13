@@ -1,0 +1,24 @@
+description: Synthetic story lookup tool catalog receipt replay
+prompts:
+  - '{{catalog}}'
+providers:
+  - echo
+defaultTest:
+  assert:
+    - type: is-json
+      value:
+        type: object
+        required: [description]
+        properties:
+          description:
+            type: string
+            pattern: '\S'
+tests:
+  - description: Story lookup tool has a nonblank description
+    vars:
+      case_id: clear
+      catalog: '{"name":"lookup_story","description":"Look up a story by title."}'
+  - description: Story lookup tool is missing a description
+    vars:
+      case_id: missing_description
+      catalog: '{"name":"lookup_story"}'

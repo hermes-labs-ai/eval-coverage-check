@@ -1,0 +1,180 @@
+"""Read one local Inspect run without combining attempts or computing metrics."""
+
+from io import BytesIO
+from math import isinf, isnan
+from zipfile import ZipFile
+
+from .core import MAX_CASES, MAX_LOG_BYTES, InputError, audit, parse_input, safe_integer
+
+_VERSIONS = ("0.3.295", "0.3.297")
+
+
+def _object(value, label):
+    if not isinstance(value, dict):
+        raise InputError(f"Expected an object for {label}.")
+    return value
+
+
+def _count(value):
+    if value is None:
+        return None
+    if not safe_integer(value) or value < 0:
+        raise InputError("Expected a nonnegative safe integer for an Inspect count.")
+    return int(value)
+
+
+def _read_eval(data):
+    try:
+        from inspect_ai.log import read_eval_log
+    except ImportError:
+        raise InputError(
+            "For .eval files install eval-coverage-check[inspect] on Python 3.11+."
+        ) from None
+
+    try:
+        # Inspect resolves repeated member names to the last entry. Decline
+        # ambiguous evidence before this can silently select a retry.
+        with ZipFile(BytesIO(data)) as archive:
+            members = archive.infolist()
+            if sum(m.file_size for m in members) > MAX_LOG_BYTES:
+                raise InputError("Expanded .eval archive exceeds 20 MiB.")
+            if len(set(archive.namelist())) != len(members):
+                raise InputError("Duplicate archive members in .eval file.")
+            for member in members:
+                if member.filename.endswith(".json"):
+                    # Reject duplicate keys before model validation discards them.
+                    item = parse_input(archive.read(member), native=True)
+                    # The model can coerce booleans or strings to integers.
+                    if member.filename.startswith("samples/") and (
+                        type(item.get("id")) not in (int, str)
+                        or type(item.get("epoch")) is not int
+                    ):
+                        raise InputError("Invalid .eval sample identity.")
+        log = read_eval_log(BytesIO(data), format="eval")
+        # Python mode retains NaN for Score.unscored(). Avoid serializing
+        # messages, events, attachments, and other unrelated log fields.
+        return log.model_dump(
+            mode="python",
+            include={
+                "version": True,
+                "status": True,
+                "invalidated": True,
+                "eval": {"run_id", "eval_id", "packages", "scorers"},
+                "results": {"total_samples", "completed_samples"},
+                "total_samples": True,
+                "samples": {
+                    "__all__": {"id", "epoch", "scores", "error", "invalidation"}
+                },
+            },
+        )
+    except InputError:
+        raise
+    except Exception:  # noqa: BLE001
+        # Native exceptions may include arbitrary excerpts from a sensitive log.
+        raise InputError("Could not read the local Inspect .eval archive.") from None
+
+
+def _outcome(scores, scorer):
+    if scorer not in scores:
+        return "no_scorer_result"
+    value = _object(scores[scorer], "selected score").get("value")
+    if isinstance(value, int):
+        # The browser parses JSON numbers as IEEE-754 binary64.
+        try:
+            float(value)
+        except OverflowError:
+            raise InputError("Inspect score exceeds the supported range.") from None
+    if value is None or (isinstance(value, float) and isinf(value)):
+        raise InputError("Null, missing or infinite Inspect score value.")
+    if isinstance(value, float) and isnan(value):
+        return "unscored"
+    if value == "C":
+        return "pass"
+    if value == "I":
+        return "fail"
+    return "scored"
+
+
+def inspect_log(data: bytes, planned: list, scorer: str, *, native=False) -> dict:
+    """Audit a full Inspect JSON dump or, with native=True, a local .eval archive."""
+    if not isinstance(data, bytes) or len(data) > MAX_LOG_BYTES:
+        raise InputError("Expected up to 20 MiB of Inspect log bytes.")
+    if not isinstance(scorer, str):
+        raise InputError("Expected a scorer name.")
+    log = _object(
+        _read_eval(data) if native else parse_input(data, native=True), "Inspect log"
+    )
+    spec = _object(log.get("eval"), "Inspect eval")
+    version = _object(spec.get("packages"), "Inspect packages").get("inspect_ai")
+    if log.get("version") != 2 or version not in _VERSIONS:
+        raise InputError("Expected log format 2 from Inspect AI 0.3.295 or 0.3.297.")
+    if log.get("invalidated", False) is not False:
+        raise InputError("Invalidated Inspect logs are unsupported.")
+    samples = log.get("samples")
+    if not isinstance(samples, list) or len(samples) > MAX_CASES:
+        raise InputError("Expected a full Inspect log with at most 10,000 samples.")
+    declarations = spec.get("scorers")
+    if not isinstance(declarations, list):
+        raise InputError("Missing Inspect scorer declarations.")
+    known = set()
+    for declaration in declarations:
+        _object(declaration, "scorer declaration")
+        alias = declaration.get("score_name")
+        name = alias or declaration.get("name")
+        if (alias is not None and not isinstance(alias, str)) or not isinstance(
+            name, str
+        ):
+            raise InputError("Invalid Inspect scorer declaration.")
+        known.add(name)
+
+    records = []
+    for sample in samples:
+        _object(sample, "Inspect sample")
+        if sample.get("invalidation") is not None:
+            raise InputError("Invalidated Inspect samples are unsupported.")
+        error = sample.get("error")
+        if error is not None and not isinstance(error, (str, dict)):
+            raise InputError("Invalid Inspect sample error.")
+        scores = sample.get("scores")
+        scores = {} if scores is None else _object(scores, "Inspect scores")
+        known.update(scores)
+        records.append(
+            {
+                "id": sample.get("id"),
+                "epoch": sample.get("epoch"),
+                "outcome": _outcome(scores, scorer),
+                "error": error is not None,
+            }
+        )
+    if scorer not in known:
+        raise InputError("Selected scorer does not exist in this log.")
+    results = log.get("results")
+    results = {} if results is None else _object(results, "Inspect results")
+    completed = _count(results.get("completed_samples"))
+    if not records and completed:
+        raise InputError("Log claims completed samples but contains no records.")
+    total = results.get("total_samples")
+    status = log.get("status")
+    result = audit(
+        {
+            "schema_version": 1,
+            "run": {
+                "id": spec.get("run_id"),
+                "attempt": spec.get("eval_id"),
+                "scorer": scorer,
+                "status": status,
+            },
+            "planned": planned,
+            "records": records,
+        }
+    )
+    result["summary"]["native"] = {
+        "status": status,
+        "total_samples": _count(log.get("total_samples") if total is None else total),
+        "completed_samples": completed,
+    }
+    source = ".eval archive" if native else "full native JSON dump"
+    result["summary"]["adapter"] = (
+        f"inspect-ai/{version} {source}; no retry selection or native metric recomputation"
+    )
+    return result

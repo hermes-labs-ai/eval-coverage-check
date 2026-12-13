@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eval-coverage-check"
+dynamic = ["version"]
+description = "Audit planned vs scored evaluation cases and compare Inspect AI runs locally"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{name = "Hermes Labs"}]
+keywords = ["inspect-ai", "evaluation", "coverage", "llm", "regression"]
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Environment :: Console",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+inspect = ["inspect-ai==0.3.297"]
+
+[project.scripts]
+eval-coverage-check = "eval_coverage_check.cli:main"
+
+[project.urls]
+Repository = "https://github.com/hermes-labs-ai/eval-coverage-check"
+Demo = "https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#compare"
+Issues = "https://github.com/hermes-labs-ai/eval-coverage-check/issues"
+
+[tool.hatch.version]
+path = "src/eval_coverage_check/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/examples", "/browser", "/CONTRIBUTING.md", "/SECURITY.md"]

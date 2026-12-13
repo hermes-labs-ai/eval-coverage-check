@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "run": {"id": "demo", "attempt": "1", "scorer": "answer", "status": "success"},
+  "planned": [{"id": 1, "epoch": 1}, {"id": "1", "epoch": 1}],
+  "records": [{"id": 1, "epoch": 1, "outcome": "pass", "error": false}]
+}

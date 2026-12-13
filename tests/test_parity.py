@@ -1,0 +1,182 @@
+"""Differential contract tests for the shipped Python and JavaScript CLIs."""
+
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+BROWSER = Path(__file__).resolve().parents[1] / "browser"
+PLAN = [
+    {"id": 1, "epoch": 1},
+    {"id": "1", "epoch": 1},
+    {"id": 1, "epoch": 2},
+    {"id": "PRIVATE-雪", "epoch": 1},
+]
+SCORER = "PRIVATE-scorer"
+HASH_FIELDS = {
+    "audit": ("source_sha256",),
+    "inspect": ("source_log_sha256", "roster_sha256"),
+    "pair": ("before_log_sha256", "after_log_sha256", "roster_sha256"),
+}
+
+
+def encode(value):
+    # Include UTF-8 and a trailing newline to detect hashing of reserialized JSON.
+    return (json.dumps(value, ensure_ascii=False) + "\n").encode()
+
+
+def normalized():
+    return {
+        "schema_version": 1,
+        "run": {"id": "PRIVATE-run", "attempt": "1", "scorer": SCORER},
+        "planned": PLAN,
+        "records": [
+            {**row, "outcome": outcome, "error": False}
+            for row, outcome in zip(PLAN, ["pass", "fail", "scored", "fail"])
+        ],
+    }
+
+
+def log(*values, version="0.3.297"):
+    return {
+        "version": 2,
+        "status": "success",
+        "eval": {
+            "run_id": "PRIVATE-run",
+            "eval_id": "PRIVATE-attempt",
+            "packages": {"inspect_ai": version},
+            "scorers": [{"name": "judge", "score_name": SCORER}],
+        },
+        "results": {"total_samples": len(PLAN), "completed_samples": len(values)},
+        "samples": [
+            {**row, "scores": {SCORER: {"value": value}}}
+            for row, value in zip(PLAN, values)
+        ],
+    }
+
+
+@unittest.skipUnless(shutil.which("node"), "CLI parity requires Node.js")
+class CliParity(unittest.TestCase):
+    maxDiff = None
+
+    def check(self, command, status, *inputs):
+        code = {"complete": 0, "incomplete": 1, "held": 1, "invalid": 2}[status]
+        script = "coverage" if command == "audit" else command
+        commands = [
+            ["node", BROWSER / f"check-{script}.mjs"],
+            [sys.executable, "-m", "eval_coverage_check", command],
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            args = []
+            hashes = {}
+            for field, value in zip(HASH_FIELDS[command], inputs, strict=True):
+                payload = value if isinstance(value, bytes) else encode(value)
+                path = Path(directory) / f"{field}.json"
+                path.write_bytes(payload)
+                args.append(str(path))
+                hashes[field] = hashlib.sha256(payload).hexdigest()
+            if command != "audit":
+                args.append(SCORER)
+            reports = []
+            for cli in commands:
+                result = subprocess.run(
+                    [*cli, *args], check=False, capture_output=True, timeout=15
+                )
+                self.assertNotIn(b"PRIVATE", result.stdout + result.stderr)
+                self.assertEqual(result.returncode, code, (cli, result.stderr))
+                if code == 2:
+                    self.assertEqual(result.stdout, b"")
+                    self.assertTrue(result.stderr)
+                    continue
+                report = json.loads(result.stdout)
+                self.assertEqual(report["status"], status)
+                self.assertEqual({key: report[key] for key in hashes}, hashes)
+                reports.append(report)
+            if reports:
+                # Dict equality alone treats False and 0 as interchangeable.
+                self.assertEqual(
+                    json.dumps(reports[0], sort_keys=True, indent=2),
+                    json.dumps(reports[1], sort_keys=True, indent=2),
+                )
+                return reports[0]
+
+    def test_normalized(self):
+        data = normalized()
+        self.check("audit", "complete", data)
+        records = data["records"]
+        records.pop()
+        records[1]["error"] = True
+        self.check("audit", "incomplete", data)
+        records.extend([records[0], {**records[0], "epoch": 3}])
+        held = self.check("audit", "held", data)
+        self.assertEqual(held["anomalies"]["unknown_records"], 1)
+        self.assertEqual(held["states"]["ambiguous_record"], 1)
+
+    def test_invalid_normalized_inputs_have_no_receipt(self):
+        valid = encode(normalized())
+        cases = {
+            "duplicate key": b'{"\\u0073chema_version": 1,' + valid[1:],
+            "malformed UTF-8": valid.replace(b"PRIVATE-run", b"PRIVATE-\xff"),
+            "oversize": valid.ljust(2**21 + 1),
+            "negative zero": valid.replace(b'"id": 1', b'"id": -0'),
+            "boolean": valid.replace(b'"id": 1', b'"id": true'),
+        }
+        for name, payload in cases.items():
+            with self.subTest(name=name):
+                self.check("audit", "invalid", payload)
+
+    def test_numeric_and_absent_scores(self):
+        self.check("inspect", "complete", log(0, 1, 4.5, 10), PLAN)
+        data = log(float("nan"), 9, 0)
+        data["samples"][1]["error"] = {"message": "PRIVATE-message"}
+        data["samples"][2]["scores"] = {}
+        states = self.check("inspect", "incomplete", data, PLAN)["states"]
+        for key in (
+            "explicit_unscored",
+            "error_with_score",
+            "no_scorer_result",
+            "missing_record",
+        ):
+            self.assertEqual(states[key], 1)
+
+    def test_declared_scorer_without_results_keeps_the_plan(self):
+        data = log("I")
+        data["samples"][0].pop("scores")
+        receipt = self.check("inspect", "incomplete", data, PLAN)
+        self.assertEqual(receipt["states"]["no_scorer_result"], 1)
+        self.assertEqual(receipt["states"]["missing_record"], 3)
+        data["eval"]["scorers"] = []
+        self.check("inspect", "invalid", data, PLAN)
+
+    def test_ambiguous_declaration_and_numeric_overflow(self):
+        for alias in ([], {}, float("nan")):
+            with self.subTest(score_name=alias):
+                data = log("C", "I", "C", "I")
+                data["eval"]["scorers"][0]["score_name"] = alias
+                self.check("inspect", "invalid", data, PLAN)
+        self.check("inspect", "invalid", log(10**320, 1, 0, 0), PLAN)
+
+    def test_invalidated_evidence_never_passes(self):
+        valid = log("C", "C", "C", "C")
+        bad = log("C", "C", "C", "C")
+        bad["samples"][0]["invalidation"] = {"reason": "PRIVATE-reason"}
+        self.check("inspect", "invalid", bad, PLAN)
+        self.check("pair", "invalid", valid, bad, PLAN)
+        self.check("inspect", "invalid", {**valid, "invalidated": True}, PLAN)
+
+    def test_pair_uses_identity_and_holds_entire_comparison(self):
+        before = log("C", "I", "C", "I", version="0.3.295")
+        after = log("I", "C", "C", "I")
+        after["samples"].reverse()
+        pair = self.check("pair", "complete", before, after, PLAN)
+        self.assertEqual([pair[k] for k in ("cc", "ci", "ic", "ii")], [1, 1, 1, 1])
+        partial = log("I", 10, "C")
+        pair = self.check("pair", "incomplete", before, partial, PLAN)
+        self.assertEqual((pair["missing"], pair["withheld"]), (1, 1))
+        after["status"] = "cancelled"
+        pair = self.check("pair", "held", before, after, PLAN)
+        self.assertEqual(pair["withheld"], len(PLAN))

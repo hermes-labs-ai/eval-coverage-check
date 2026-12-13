@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Account for every planned evaluation case. A local browser check for missing, unscored, errored and duplicate records in Inspect AI exports.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Eval Coverage Check — Hermes Labs</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="top"><a href="https://hermes-labs.ai/" class="brand">Hermes Labs <span>/ tools</span></a><span class="local">Local processing · No account</span></header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">Evaluation coverage / 01</p>
+      <h1 id="title">A score is only part <br>of the record.</h1>
+      <p class="lede">Account for every case you planned to evaluate. Keep missing records, missing scores, unscored results and errors visible beside the result.</p>
+      <div class="intro-actions"><button id="example" class="primary" type="button">Try the five-case example <span aria-hidden="true">→</span></button><button id="compare" class="secondary" type="button">Try two runs with matching totals</button><a href="#your-run">Check your own run ↓</a><a href="https://github.com/hermes-labs-ai/eval-coverage-check#install">Python and CI →</a></div>
+      <p class="quiet">Deterministic accounting. No model calls. This check does not assess whether the answers or scores are correct.</p>
+    </section>
+    <section id="result" class="result" aria-labelledby="result-title" hidden>
+      <div class="result-top"><div><p id="example-label" class="eyebrow"></p><h2 id="result-title" tabindex="-1"></h2></div><span id="status" class="badge"></span></div>
+      <div id="metrics" class="metrics"></div>
+      <p id="native" class="native"></p>
+      <p id="interpretation"></p>
+      <div id="state-table" class="table-wrap" tabindex="0" role="region" aria-label="Coverage table"><table><caption>Every planned case belongs to exactly one state</caption><thead><tr><th scope="col">Evidence state</th><th scope="col">Cases</th><th scope="col">Meaning</th></tr></thead><tbody id="states"></tbody></table></div>
+      <p id="anomalies" role="status"></p>
+      <details id="local"><summary>Show planned case states locally</summary><p class="quiet">These IDs remain in this page. The aggregate download omits them.</p><label id="pair-filter" hidden>Show cases
+        <select id="transition"><option value="">All outcomes</option><option value="ic">Improved</option><option value="ci">Regressed</option><option value="cc">Both correct</option><option value="ii">Both incorrect</option><option value="missing">Missing record</option><option value="withheld">Withheld</option></select>
+      </label>
+      <p id="match-count" class="quiet" role="status" hidden></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Local case states"><table><thead><tr><th scope="col">Case ID</th><th scope="col">Type</th><th scope="col">Epoch</th><th scope="col" id="first-state">State</th><th scope="col" id="second-state" hidden>After</th><th scope="col" id="outcome" hidden>Outcome</th></tr></thead><tbody id="cases"></tbody></table></div></details>
+      <button id="download" type="button" class="secondary">Download aggregate receipt ↓</button>
+      <p class="quiet">The receipt contains counts, checker version and input hashes. It omits case IDs, run labels, prompts, answers and tracebacks.</p>
+    </section>
+    <section id="your-run" class="input-section" aria-labelledby="input-title">
+      <p class="eyebrow">Use your own evidence</p><h2 id="input-title">One or two runs. One roster. One scorer.</h2>
+      <p>Export a full local log from <strong>Inspect AI 0.3.295 or 0.3.297</strong>, then choose that dump and your independently frozen list of planned <code>id</code> / <code>epoch</code> pairs. No manual score classification.</p>
+      <pre tabindex="0" aria-label="Code example"><code>inspect log dump run.eval &gt; run.json</code></pre>
+      <p class="quiet">Use a local log path. Keep your roster fixed before the run; do not generate it from the results you want to check.</p>
+      <form id="check-form">
+        <label class="toggle"><input type="checkbox" id="paired" aria-controls="after-field"> Compare two runs</label>
+        <div class="fields"><label><span id="log-label">Full native JSON dump</span> <input id="log-file" type="file" accept=".json,application/json" required><span>20 MiB maximum. Header-only exports are rejected.</span></label>
+          <label id="after-field" hidden>After · Full native JSON dump <input id="after-file" type="file" accept=".json,application/json" disabled required><span>20 MiB maximum. Use the same task, roster and scorer.</span></label>
+          <label>Planned roster JSON <input id="roster-file" type="file" accept=".json,application/json" required><span>2 MiB maximum, 1–10,000 unique cases.</span></label>
+          <label class="scorer">Exact scorer key <input id="scorer" type="text" maxlength="200" placeholder="compare_answer" required autocomplete="off" spellcheck="false"></label></div>
+        <button class="primary" id="check" type="submit"><span id="action">Check coverage</span> <span aria-hidden="true">→</span></button>
+      </form>
+      <p id="input-error" class="error" role="alert" hidden></p>
+      <details><summary>Roster format and limits</summary><pre tabindex="0" aria-label="Code example"><code>[
+  { "id": "case-a", "epoch": 1 },
+  { "id": "case-b", "epoch": 1 }
+]</code></pre><p>IDs match exactly: integer <code>1</code> and string <code>"1"</code> are distinct. Each epoch needs its own planned pair. Supply a full native log for each run. You choose the attempts to compare. Only error-free C and I scores on both sides qualify for comparison. Other Inspect versions, JSONL, Promptfoo exports and raw <code>.eval</code> uploads are not supported here.</p></details>
+      <div class="privacy"><strong>Your selected files stay in this browser.</strong><p>This page has no analytics, upload endpoint, third-party scripts, local storage or model connection. It sends no file contents over the network. Refresh or use Clear to remove selected data from the page.</p><button id="clear" type="button" class="text-button">Clear selected files and results</button></div>
+    </section>
+    <section class="next" aria-labelledby="next-title"><div><p class="eyebrow">Make it repeatable</p><h2 id="next-title">Use the same check in CI.</h2><p>The downloadable source uses the same accounting core as this page. Exit <code>0</code> means complete score evidence, <code>1</code> means incomplete or held, and <code>2</code> means invalid input. A complete check can still contain failed evaluations.</p><pre tabindex="0" aria-label="Code example"><code>set -o pipefail
+inspect log dump run.eval | \
+  node check-inspect.mjs --stdin planned.json compare_answer</code></pre><p>For two runs, exit <code>0</code> requires comparable C or I labels on every planned case, even if a case regressed.</p><pre tabindex="0" aria-label="Compare two exports"><code>node check-pair.mjs before.json after.json planned.json compare_answer</code></pre><p><a href="./eval-coverage-check.zip" download>Download source and CI example ↓</a> <span class="quiet">Node 22+ · No npm packages</span></p></div><aside role="note"><h3>Need to place the failure?</h3><p>This check shows coverage gaps. It does not tell you why the records are missing, whether the roster is right, or whether the scorer is reliable.</p><p><a href="https://hermes-labs.ai/research/inspect-ai-score-missing-samples">Read the worked Inspect analysis →</a></p><p><a href="https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief">Ask about your evaluation in writing →</a></p></aside></section>
+    <footer><a href="https://hermes-labs.ai/">Hermes Labs</a><span>Coverage is evidence about the record. It is not a quality certificate.</span><a href="./README.md">Method and source notes</a></footer>
+  </main>
+</body>
+</html>
