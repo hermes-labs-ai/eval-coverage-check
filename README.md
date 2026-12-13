@@ -6,13 +6,40 @@
 
 Accepted in the [Inspect AI extensions gallery](https://inspect.aisi.org.uk/extensions/) under [Analysis](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341). The listing links to the browser. The CLI runs independently of Inspect's scoring process.
 
-## One pass, one missing case
+## Install
 
-Run this in the [source checkout](https://github.com/hermes-labs-ai/eval-coverage-check) with Python 3.10 or later.
+For JSON files on macOS, install the base CLI from the [Hermes Labs Homebrew tap](https://github.com/hermes-labs-ai/homebrew-tap/blob/main/Formula/eval-coverage-check.rb).
 
 ```sh
-python -m pip install .
-eval-coverage-check audit examples/run.json
+brew install hermes-labs-ai/tap/eval-coverage-check
+```
+
+Or install the base CLI with Python 3.10+.
+
+```sh
+python -m pip install eval-coverage-check==0.3.0
+```
+
+For native `.eval` files, install the Inspect extra in a separate **Python 3.11+** environment. This pins the official Inspect reader to 0.3.297.
+
+```sh
+python -m pip install 'eval-coverage-check[inspect]==0.3.0'
+```
+
+## One pass, one missing case
+
+Try this in an empty directory with any installation above.
+
+```sh
+cat > run.json <<'JSON'
+{
+  "schema_version": 1,
+  "run": {"id": "demo", "attempt": "1", "scorer": "answer", "status": "success"},
+  "planned": [{"id": 1, "epoch": 1}, {"id": "1", "epoch": 1}],
+  "records": [{"id": 1, "epoch": 1, "outcome": "pass", "error": false}]
+}
+JSON
+eval-coverage-check audit run.json
 ```
 
 The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/run.json) deliberately uses two different identifiers, integer `1` and string `"1"`. Only the integer has a score. The command exits **1**. Here are the key fields from the [exact tested receipt](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/receipt.json).
@@ -28,18 +55,6 @@ The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/exam
   "score_without_error_cases": 1,
   "score_with_error_cases": 0
 }
-```
-
-## Install
-
-```sh
-python -m pip install eval-coverage-check==0.3.0
-```
-
-The base package reads JSON with the Python standard library. For native `.eval` files use **Python 3.11+** in a separate environment. The extra pins the official Inspect reader to 0.3.297.
-
-```sh
-python -m pip install 'eval-coverage-check[inspect]==0.3.0'
 ```
 
 ## Check an Inspect run
@@ -109,6 +124,8 @@ eval-coverage-check inspect run.json planned.json match > coverage.json
 | 2 | Invalid or unsupported input, no receipt | Check version, full export, scorer and plan |
 
 A missing record, absent scorer key, explicit unscored value (`NaN`) and sample error stay distinct. A score with an error cannot complete a case. Duplicate observations make that identity ambiguous. They, unknown records and non-success run statuses hold the run. The planned denominator never changes. Duplicate plans, invalidations, null or infinite selected scores and duplicate JSON keys are rejected.
+
+If you need help deciding whether a coverage gap should block a release, [request a paid evaluation diagnosis from Hermes Labs](https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief). Describe the release decision, the expected case count and the discrepancy. Keep raw logs and private case IDs local.
 
 ## Other producers and limits
 
