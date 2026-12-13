@@ -11,7 +11,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="eval-coverage-check",
         description="Check planned evaluation cases against recorded score evidence locally.",
-        epilog="Exit 0 complete (even with failures), 1 held or incomplete, 2 invalid input.",
+        epilog="Exit 0 complete (even with failures), 1 held or incomplete, 2 invalid input, 3 flagged regression.",
     )
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(required=True)
@@ -32,6 +32,12 @@ def main(argv=None) -> int:
     ):
         command = commands.add_parser(name, help=help_text, description=help_text)
         command.set_defaults(function=function)
+        if name == "pair":
+            command.add_argument(
+                "--fail-on-regression",
+                action="store_true",
+                help="Exit 3 for any C to I change in a complete comparison.",
+            )
         for field in fields:
             command.add_argument(
                 field,
@@ -45,6 +51,7 @@ def main(argv=None) -> int:
                 ),
             )
     arguments = vars(parser.parse_args(argv))
+    strict = arguments.pop("fail_on_regression", False)
     function = arguments.pop("function")
     try:
         summary = function(**arguments)["summary"]
@@ -55,4 +62,6 @@ def main(argv=None) -> int:
         print("Cannot read local input.", file=sys.stderr)
         return 2
     print(json.dumps(summary, indent=2, allow_nan=False))
-    return 0 if summary["status"] == "complete" else 1
+    if summary["status"] != "complete":
+        return 1
+    return 3 if strict and summary["ci"] else 0

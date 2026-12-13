@@ -6,10 +6,11 @@ import { InputError, MAX_BYTES } from "./coverage.mjs";
 import { INSPECT_VERSIONS, MAX_LOG_BYTES } from "./inspect-json.mjs";
 import { compareNativeTexts } from "./pair.mjs";
 
-const usage = `Usage: node check-pair.mjs before.json after.json planned.json scorer
+const usage = `Usage: node check-pair.mjs [--fail-on-regression] before.json after.json planned.json scorer
 Supply two full JSON dumps from Inspect AI ${INSPECT_VERSIONS} (20 MiB each) and one independent roster (2 MiB).
 Outputs aggregate counts and input SHA-256 hashes only. No network or model calls.
-Exit 0 for complete C/I coverage, even with changes or I labels.
+Exit 0 for complete C/I coverage, by default, even with changes or I labels.
+With --fail-on-regression, complete coverage with any C to I change exits 3.
 Exit 1 for incomplete coverage or a hold. Exit 2 for invalid input or a read error.`;
 
 async function readInput(path, limit, label) {
@@ -38,6 +39,8 @@ async function readInput(path, limit, label) {
 }
 
 const args = process.argv.slice(2);
+const strict = args[0] === "--fail-on-regression";
+if (strict) args.shift();
 if (args.length === 1 && ["--help", "-h"].includes(args[0])) {
   console.log(usage);
 } else if (args.length !== 4) {
@@ -53,7 +56,9 @@ if (args.length === 1 && ["--help", "-h"].includes(args[0])) {
     summary.after_log_sha256 = after.hash;
     summary.roster_sha256 = roster.hash;
     console.log(JSON.stringify(summary, null, 2));
-    process.exitCode = summary.status === "complete" ? 0 : 1;
+    // Missing or held evidence takes priority over any observed regression.
+    if (summary.status !== "complete") process.exitCode = 1;
+    else if (strict && summary.ci > 0) process.exitCode = 3;
   } catch (error) {
     console.error(error instanceof InputError ? error.message : "Could not compare the supplied inputs.");
     process.exitCode = 2;
