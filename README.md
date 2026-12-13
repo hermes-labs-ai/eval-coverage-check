@@ -125,6 +125,8 @@ eval-coverage-check inspect run.json planned.json match > coverage.json
 
 A missing record, absent scorer key, explicit unscored value (`NaN`) and sample error stay distinct. A score with an error cannot complete a case. Duplicate observations make that identity ambiguous. They, unknown records and non-success run statuses hold the run. The planned denominator never changes. Duplicate plans, invalidations, null or infinite selected scores and duplicate JSON keys are rejected.
 
+If you need help deciding whether a coverage gap should block a release, [request a paid evaluation diagnosis from Hermes Labs](https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief). Describe the release decision, the expected case count and the discrepancy. Keep raw logs and private case IDs local.
+
 ## Other producers and limits
 
 - [Promptfoo replay](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/promptfoo) shows one real Echo assertion failure and a separately missing case. It is scoped to that suite.
