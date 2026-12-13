@@ -131,6 +131,8 @@ File functions return `summary` and roster-ordered `details`. Keep details priva
 
 ## CI
 
+Use the [Eval Coverage Check Action](https://github.com/marketplace/actions/eval-coverage-check) (`hermes-labs-ai/eval-coverage-check-action@v0.1.0`) on Linux or macOS runners. Give it a full Inspect AI JSON export, an independently planned roster, and the exact scorer key.
+
 Keep the evaluation's quality check. Add [this GitHub Actions workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/coverage.yml) for coverage, or run the same command on a trusted local runner.
 
 ```sh
