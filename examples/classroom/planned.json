@@ -1,0 +1,5 @@
+[
+  {"id": "wrong-answer", "epoch": 1},
+  {"id": "crashed", "epoch": 1},
+  {"id": "not-in-log", "epoch": 1}
+]

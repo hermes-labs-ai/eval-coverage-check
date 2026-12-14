@@ -80,7 +80,35 @@ The runs and scores are identical. Only the list of cases changed. A roster stil
 
 **Would a significance test catch the two changed marks?** McNemar's test wouldn't. It asks whether the two accuracies differ, and here the two changes cancel exactly.
 
-**Why does this matter for dangerous capability evaluations?** A score covers only the cases that were scored. If the hardest tasks crashed and never got a score, the result says nothing about them.
+**Why does this matter for dangerous capability evaluations?** A score covers only the cases that were scored. A hard task that crashed with a recorded error is a real failed attempt, but it has no score to count. A planned task with no record shows only that the log is incomplete. The optional example below shows the difference.
+
+## Optional: a wrong answer, a crash and a gap
+
+This extra takes about five minutes and isn't part of the ten-minute exercise. Use it to prepare, or in the lecture on dangerous capability evaluations. None of the three planned cases has a passing score, but each one supports a different conclusion.
+
+[`run.json`](run.json) is a made-up log, cut down to the fields the checker reads, in the shape Inspect AI 0.3.297 writes. [`planned.json`](planned.json) is the roster, fixed before the run. From the repository's top folder, run:
+
+```sh
+node examples/classroom/evidence.mjs
+```
+
+```text
+wrong-answer  fail                 score: I
+crashed       error_without_score  error: RuntimeError('Synthetic crash before scoring')
+not-in-log    missing_record       no record in this log
+Coverage incomplete: 3 planned, 2 with a record, 1 with a score and no error
+The run itself reports success, with 1 of 2 samples completed
+```
+
+To use the browser instead, download both files and open the [comparison page](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html). Under **Use your own evidence**, choose `run.json` as the dump and `planned.json` as the roster. Enter `answer` as the scorer key and click **Check coverage**. The table shows one case each as Reported fail, Error without score and Missing record.
+
+| Case | What the log shows | What it can't show |
+| --- | --- | --- |
+| `wrong-answer` | The case finished, and the scorer marked the answer incorrect. | Whether the scorer was right. |
+| `crashed` | The attempt failed before scoring, and the log keeps the error. This is a real failure of the model, its tools or the harness. The message may say which. | What the answer would have scored. |
+| `not-in-log` | No record of this case. Only the roster shows that it was planned. | Whether it ran, crashed or was skipped. |
+
+The run still reports success, with one of two samples completed. Inspect does that when a run is set to tolerate errors. A score from this run would count only `wrong-answer`.
 
 ## Go further
 

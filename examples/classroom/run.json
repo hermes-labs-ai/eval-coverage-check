@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "status": "success",
+  "eval": {
+    "run_id": "synthetic-classroom-run",
+    "eval_id": "synthetic-classroom-eval",
+    "packages": {"inspect_ai": "0.3.297"},
+    "scorers": [{"name": "answer"}]
+  },
+  "results": {"total_samples": 2, "completed_samples": 1},
+  "samples": [
+    {
+      "id": "wrong-answer",
+      "epoch": 1,
+      "scores": {"answer": {"value": "I"}}
+    },
+    {
+      "id": "crashed",
+      "epoch": 1,
+      "scores": {},
+      "error": {
+        "message": "RuntimeError('Synthetic crash before scoring')",
+        "traceback": "Synthetic example. No traceback was recorded."
+      }
+    }
+  ]
+}
