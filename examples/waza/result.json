@@ -1,0 +1,254 @@
+{
+  "compatibility": {
+    "1.0": {
+      "null": 0,
+      "omitted": 0,
+      "original": 1,
+      "zero": 0
+    },
+    "1.4": {
+      "null": 0,
+      "omitted": 0,
+      "original": 1,
+      "zero": 0
+    }
+  },
+  "pairs": {
+    "empty": {
+      "avg_score": 0.5,
+      "error_runs": 1,
+      "flaky": true,
+      "input": [
+        {
+          "run_number": 1,
+          "status": "passed",
+          "validations": {
+            "answer": {
+              "passed": true,
+              "score": 1
+            }
+          }
+        },
+        {
+          "error_msg": "interrupted",
+          "run_number": 2,
+          "status": "error",
+          "validations": {}
+        }
+      ],
+      "pass_rate": 0.5,
+      "saved_validations": {}
+    },
+    "null": {
+      "avg_score": 0.5,
+      "error_runs": 0,
+      "flaky": true,
+      "input": [
+        {
+          "run_number": 1,
+          "status": "passed",
+          "validations": {
+            "answer": {
+              "passed": true,
+              "score": 1
+            }
+          }
+        },
+        {
+          "run_number": 2,
+          "status": "failed",
+          "validations": {
+            "answer": {
+              "passed": false,
+              "score": null
+            }
+          }
+        }
+      ],
+      "pass_rate": 0.5,
+      "saved_validations": {
+        "answer": {
+          "identifier": "",
+          "type": "",
+          "score": 0,
+          "weight": 0,
+          "passed": false,
+          "feedback": "",
+          "duration_ms": 0
+        }
+      }
+    },
+    "omitted": {
+      "avg_score": 0.5,
+      "error_runs": 0,
+      "flaky": true,
+      "input": [
+        {
+          "run_number": 1,
+          "status": "passed",
+          "validations": {
+            "answer": {
+              "passed": true,
+              "score": 1
+            }
+          }
+        },
+        {
+          "run_number": 2,
+          "status": "failed",
+          "validations": {
+            "answer": {
+              "passed": false
+            }
+          }
+        }
+      ],
+      "pass_rate": 0.5,
+      "saved_validations": {
+        "answer": {
+          "identifier": "",
+          "type": "",
+          "score": 0,
+          "weight": 0,
+          "passed": false,
+          "feedback": "",
+          "duration_ms": 0
+        }
+      }
+    },
+    "partial": {
+      "avg_score": 0.5,
+      "error_runs": 1,
+      "flaky": true,
+      "input": [
+        {
+          "run_number": 1,
+          "status": "passed",
+          "validations": {
+            "answer": {
+              "passed": true,
+              "score": 1
+            }
+          }
+        },
+        {
+          "error_msg": "interrupted",
+          "partial_validations": {
+            "style": {
+              "passed": true,
+              "score": 1
+            }
+          },
+          "run_number": 2,
+          "status": "error",
+          "validations": {}
+        }
+      ],
+      "pass_rate": 0.5,
+      "saved_validations": {}
+    },
+    "scored_error": {
+      "avg_score": 1,
+      "error_runs": 1,
+      "flaky": true,
+      "input": [
+        {
+          "run_number": 1,
+          "status": "passed",
+          "validations": {
+            "answer": {
+              "passed": true,
+              "score": 1
+            }
+          }
+        },
+        {
+          "error_msg": "interrupted",
+          "run_number": 2,
+          "status": "error",
+          "validations": {
+            "answer": {
+              "passed": true,
+              "score": 1
+            }
+          }
+        }
+      ],
+      "pass_rate": 0.5,
+      "saved_validations": {
+        "answer": {
+          "identifier": "",
+          "type": "",
+          "score": 1,
+          "weight": 0,
+          "passed": true,
+          "feedback": "",
+          "duration_ms": 0
+        }
+      }
+    },
+    "skipped": {
+      "avg_score": 0.5,
+      "error_runs": 0,
+      "flaky": true,
+      "input": [
+        {
+          "run_number": 1,
+          "status": "passed",
+          "validations": {
+            "answer": {
+              "passed": true,
+              "score": 1
+            }
+          }
+        },
+        {
+          "run_number": 2,
+          "status": "skipped",
+          "validations": {}
+        }
+      ],
+      "pass_rate": 0.5,
+      "saved_validations": {}
+    },
+    "zero": {
+      "avg_score": 0.5,
+      "error_runs": 0,
+      "flaky": true,
+      "input": [
+        {
+          "run_number": 1,
+          "status": "passed",
+          "validations": {
+            "answer": {
+              "passed": true,
+              "score": 1
+            }
+          }
+        },
+        {
+          "run_number": 2,
+          "status": "failed",
+          "validations": {
+            "answer": {
+              "passed": false,
+              "score": 0
+            }
+          }
+        }
+      ],
+      "pass_rate": 0.5,
+      "saved_validations": {
+        "answer": {
+          "identifier": "",
+          "type": "",
+          "score": 0,
+          "weight": 0,
+          "passed": false,
+          "feedback": "",
+          "duration_ms": 0
+        }
+      }
+    }
+  }
+}
