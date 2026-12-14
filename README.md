@@ -6,6 +6,8 @@
 
 Open the browser comparison above and choose **Try two runs with matching totals**. The designed example shows 4 of 6 cases comparable, with one improvement and one regression. Inspect AI merged an [Analysis entry](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341) for Eval Coverage Check.
 
+**Did the new model win?** [See how 16/17 can lose to 18/20](#can-a-partial-score-beat-a-complete-run) when three trials have no grade.
+
 **Using Pydantic Evals?** [See how 80 passing assertions can hide a required check with no results](#did-the-required-assertion-run).
 
 ## Install
@@ -77,6 +79,28 @@ For a handoff, share a short description with your team. For example, the [sampl
 The receipt alone cannot distinguish those causes. Compare the runner's case list with the export before changing the scorer.
 
 If you need help deciding whether a gap should block a release, [send Hermes Labs a brief for a paid review](https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief). Include the runner and version, expected and observed counts, and the decision the gap affects. Keep raw logs, prompts, credentials and case identifiers private. [Scope and terms](https://hermes-labs.ai/services#offer) are agreed before work starts.
+
+## Can a partial score beat a complete run?
+
+A candidate passes 16 of 17 graded trials (94.1%). The baseline passes 18 of 20 (90%). Both had the same 20 planned trials. The candidate has three grader errors after retries.
+
+**One more confirmed failure rules out a win.** The candidate can finish anywhere from 16/20 to 19/20. Even if the two remaining trials pass after that failure, the best result is a tie.
+
+| Passes among the three unresolved trials | Candidate on the full plan | Against 18/20 |
+| --- | --- | --- |
+| 0 or 1 | 80% or 85% | Loses |
+| 2 | 90% | Ties |
+| 3 | 95% | Wins |
+
+Run the [synthetic comparison](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/partial_scores.py) from the repository root with [uv](https://docs.astral.sh/uv/). It uses the published checker and needs no model or credentials.
+
+```bash
+uv run --no-project examples/partial_scores.py
+```
+
+The candidate mirrors the [20-trial test in a Marin proposal](https://github.com/marin-community/marin/blob/967504b799530f4f25c73fba2f518b58d3a4aae0/tests/evaluation/test_task_rollouts.py#L2182-L2243). The baseline is hypothetical. Count one terminal result per trial, even when a grader retries. Keep the three errors visible alongside the graded score.
+
+Use this range for equally weighted binary trials with fixed observed grades. It makes no assumption about why the grades are missing. If your policy counts a model timeout as a failure, score it that way first. Leave genuinely unknown outcomes unresolved. A limit on missing grades can determine whether to publish a partial result. It cannot, by itself, determine which model won.
 
 ## Check an Inspect run
 
