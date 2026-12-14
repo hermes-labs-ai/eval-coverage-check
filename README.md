@@ -123,6 +123,16 @@ The candidate mirrors the [20-trial test in a Marin proposal](https://github.com
 
 Use this range for equally weighted binary trials with fixed observed grades. It makes no assumption about why the grades are missing. If your policy counts a model timeout as a failure, score it that way first. Leave genuinely unknown outcomes unresolved. A limit on missing grades can determine whether to publish a partial result. It cannot, by itself, determine which model won.
 
+**Did the model regress, or did the rows move?** In [EleutherAI’s lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness), a sample’s `doc_id` can be its position in the split. Reverse two rows and compare the same dummy model to itself. Pairing on `doc_id` now suggests one regression and one improvement. Pairing on the planned case IDs shows zero changes.
+
+From this checkout with [uv](https://docs.astral.sh/uv/), run the [local sample replay](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/lm_eval_pair).
+
+```sh
+uv run --python 3.12 examples/lm_eval_pair/replay.py
+```
+
+The replay runs lm-eval 0.4.13 twice with `--log_samples`, a synthetic JSON task and no model download. It checks each logged document, prompt and target against a frozen plan before comparing the binary `exact_match` grades. Removing one record from the second log leaves one missing pair and one unchanged failure. The example assumes one filter and one attempt per case. It illustrates a join error in downstream analysis, not a harness scoring defect.
+
 **Was that zero measured?** [Replay seven pairs of Waza trials](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/waza). An explicit zero, an omitted score and a null all become zero after a round trip through the v0.42.2 reader. Only one supplied a number.
 
 ## Check an Inspect run
