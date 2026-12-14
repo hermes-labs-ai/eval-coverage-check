@@ -63,6 +63,18 @@ The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/exam
 }
 ```
 
+## Can your cases tell two releases apart?
+
+[LintLang](https://github.com/hermes-labs-ai/lintlang) 0.9.1 and 0.10.0 both accept a clean skill and flag an unlimited retry. Delete one colon from the skill header, changing `name: receipt` to `name receipt`. Only 0.10.0 rejects the malformed YAML in this example.
+
+Run the [three-case experiment](examples/skill_contrast.py) from this checkout with [uv](https://docs.astral.sh/uv/) and Python 3.11. The first run downloads the tools.
+
+```sh
+uv run --no-project --python 3.11 --with . python examples/skill_contrast.py
+```
+
+Both evaluations are complete. The older release gets two of three cases right and the newer one gets all three. The scanner's `ERROR` on the broken header is a correct answer. The evaluator successfully scored it. If you omit that observation, the planned third case stays visible as missing. This small example isolates one change in behavior and gives no estimate of overall accuracy.
+
 ## Where did the missing cases go?
 
 A successful run can leave an incomplete receipt. Start with the counts in the receipt, then inspect the corresponding records locally.
