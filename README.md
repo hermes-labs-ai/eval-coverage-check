@@ -6,6 +6,8 @@
 
 Open the browser comparison above and choose **Try two runs with matching totals**. The designed example shows 4 of 6 cases comparable, with one improvement and one regression. Inspect AI merged an [Analysis entry](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341) for Eval Coverage Check.
 
+**Teaching evaluation?** Use the same example as a [short class exercise](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/classroom/README.md) with a slide, timings and expected answers.
+
 **Same answers, three points higher.** [Replay 540 archived IFEval answers](#why-did-the-same-answers-score-three-points-higher) and see how 64 missing grades changed the score.
 
 **Using Pydantic Evals?** [Catch four changed results at 50%](#can-all-four-checks-change-at-50) or [find a required check missing from 80 passes](#did-the-required-assertion-run).
