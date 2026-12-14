@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["eval-coverage-check==0.3.0", "pydantic-evals==2.81.0"]
 # ///
-"""Check a required assertion against a plan, optionally grouped by language."""
+"""Compare named assertions, require a check, or group results by language."""
 
 import argparse
 import json
@@ -86,6 +86,64 @@ def required_assertion(report, plan, assertion):
     states = Counter(_states(report, plan, assertion).values())
     counts = _summary(states)
     return {**counts, "met": counts["passed"] == counts["planned"]}
+
+
+def compare_assertion(before, after, plan, assertion):
+    """Match one fixed Boolean check by case name. None means insufficient evidence."""
+    left = _states(before, plan, assertion)
+    right = _states(after, plan, assertion)
+    return [
+        {
+            "case": name, "assertion": assertion,
+            "before": left[name], "after": right[name],
+            "changed": left[name] != right[name]
+            if {left[name], right[name]} <= {"pass", "fail"} else None,
+        }
+        for name in plan
+    ]
+
+
+def comparison_demo():
+    """Two cases, two fixed predicates and a change in evaluator order."""
+    class HasPrice(Evaluator):
+        def evaluate(self, ctx):
+            return "USD 10" in ctx.output
+
+    class HasDate(Evaluator):
+        def evaluate(self, ctx):
+            return "2027-01-15" in ctx.output
+
+    plan = ["quote", "dispatch"]
+    answers = {"quote": "USD 10", "dispatch": "2027-01-15"}
+
+    def run(outputs, checks):
+        dataset = Dataset(
+            name="orders",
+            cases=[Case(name=name, inputs=name) for name in plan],
+            evaluators=checks,
+        )
+
+        def answer(name):
+            return outputs[name]
+
+        return dataset.evaluate_sync(answer, progress=False)
+
+    base = run(answers, [HasPrice(), HasDate()])
+    swapped = {"quote": answers["dispatch"], "dispatch": answers["quote"]}
+    for label, outputs in (("Order only", answers), ("Order and answers", swapped)):
+        current = run(outputs, [HasDate(), HasPrice()])
+        print(label)
+        print(current.render(baseline=base, width=90, include_durations=False))
+        rows = [
+            row for check in ("HasPrice", "HasDate")
+            for row in compare_assertion(base, current, plan, check)
+        ]
+        changed = sum(row["changed"] is True for row in rows)
+        unknown = sum(row["changed"] is None for row in rows)
+        print(f"By name: {changed} changed, {unknown} unresolved")
+        for row in rows:
+            print(f"  {row['case']:9} {row['assertion']:9} {row['before']} -> {row['after']}")
+        print()
 
 
 def by_language(report, roster, assertion, *, minimum=3):
@@ -173,9 +231,16 @@ def required_demo(scenario):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--required", choices=SCENARIOS,
-                        help="Run the required assertion example. Exit 1 if unmet.")
-    scenario = parser.parse_args().required
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--required", choices=SCENARIOS,
+                      help="Run the required assertion example. Exit 1 if unmet.")
+    mode.add_argument("--compare", action="store_true",
+                      help="Show how reordering checks can hide changed answers.")
+    args = parser.parse_args()
+    if args.compare:
+        comparison_demo()
+        raise SystemExit(0)
+    scenario = args.required
     result = required_demo(scenario) if scenario else demo()
     print(json.dumps(result, indent=2, allow_nan=False))
     if scenario and not result["essential"]["met"]:

@@ -7,7 +7,9 @@ from importlib.util import find_spec
 from types import SimpleNamespace as Row
 
 if find_spec("pydantic_evals"):
-    from examples.pydantic_groups import by_language, demo, required_assertion, required_demo
+    from examples.pydantic_groups import (
+        by_language, compare_assertion, demo, required_assertion, required_demo,
+    )
 
 
 def case(name, value=True, lang="en", error=False):
@@ -126,3 +128,51 @@ class RequiredTests(unittest.TestCase):
                                      capture_output=True, text=True, timeout=60)
                 self.assertEqual(run.returncode, code, run.stderr)
                 self.assertEqual(json.loads(run.stdout), required_demo(mode))
+
+
+@unittest.skipUnless(find_spec("pydantic_evals"), "optional Pydantic Evals example")
+class ComparisonTests(unittest.TestCase):
+    def test_case_and_assertion_order_do_not_define_identity(self):
+        a = case("a")
+        b = case("b", False)
+        a.assertions = {"other": Row(value=False), "match": Row(value=True)}
+        b.assertions["other"] = Row(value=True)
+        before = report(b, a)
+        after = report(case("a", False), case("b"))
+        plan = ["a", "b"]
+        self.assertEqual(required_assertion(before, plan, "match"),
+                         required_assertion(after, plan, "match"))
+        self.assertEqual(compare_assertion(before, after, plan, "match"), [
+            {"case": "a", "assertion": "match", "before": "pass", "after": "fail", "changed": True},
+            {"case": "b", "assertion": "match", "before": "fail", "after": "pass", "changed": True},
+        ])
+        for row in compare_assertion(before, report(a, b), plan, "match"):
+            self.assertIs(row["changed"], False)
+
+    def test_unpaired_results_are_neither_changes_nor_matches(self):
+        plan = list("abcde")
+        before = report(*(case(name) for name in plan))
+        after = report(case("a", None), case("b", error=True), crashes=[case("c")])
+        rows = compare_assertion(before, after, plan, "match")
+        self.assertEqual([row["after"] for row in rows], [
+            "no_scorer_result", "error_with_score", "task_error", "missing_record", "missing_record",
+        ])
+        self.assertTrue(all(row["changed"] is None for row in rows))
+        self.assertIsNone(compare_assertion(after, after, plan, "match")[0]["changed"])
+        for bad in (report(case("f")), report(case("a"), case("a")), report(case("a", 1))):
+            with self.subTest(run=bad), self.assertRaises(ValueError):
+                compare_assertion(before, bad, plan, "match")
+
+    def test_reordered_native_diff_and_named_controls(self):
+        script = Path(__file__).resolve().parents[1] / "examples" / "pydantic_groups.py"
+        run = subprocess.run([sys.executable, str(script), "--compare"],
+                             capture_output=True, text=True, timeout=60, check=True)
+        control, swapped = run.stdout.split("Order and answers")
+        self.assertIn("By name: 0 changed, 0 unresolved", control)
+        self.assertIn("By name: 4 changed, 0 unresolved", swapped)
+        self.assertEqual(swapped.count("pass -> fail"), 2)
+        self.assertEqual(swapped.count("fail -> pass"), 2)
+        for text in (control, swapped):
+            self.assertIn("50.0%", text)
+        self.assertEqual(control.count("→"), 2)
+        self.assertNotIn("→", swapped)

@@ -8,7 +8,7 @@ Open the browser comparison above and choose **Try two runs with matching totals
 
 **Same answers, three points higher.** [Replay 540 archived IFEval answers](#why-did-the-same-answers-score-three-points-higher) and see how 64 missing grades changed the score.
 
-**Using Pydantic Evals?** [See how 80 passing assertions can hide a required check with no results](#did-the-required-assertion-run).
+**Using Pydantic Evals?** [Catch four changed results at 50%](#can-all-four-checks-change-at-50) or [find a required check missing from 80 passes](#did-the-required-assertion-run).
 
 ## Install
 
@@ -194,6 +194,49 @@ eval-coverage-check inspect run.json planned.json match > coverage.json
 | 2 | Invalid or unsupported input, no receipt | Check version, full export, scorer and plan |
 
 A missing record, absent scorer key, explicit unscored value (`NaN`) and sample error stay distinct. A score with an error cannot complete a case. Duplicate observations make that identity ambiguous. They, unknown records and non-success run statuses hold the run. The planned denominator never changes. Duplicate plans, invalidations, null or infinite selected scores and duplicate JSON keys are rejected.
+
+## Can all four checks change at 50%?
+
+A quote contains `USD 10`. A dispatch notice contains `2027-01-15`. Two
+Boolean checks look for those exact strings in each answer. Swap the answers
+and both customers get the wrong information. Each check still passes once
+in two cases, and each case still passes one of two checks.
+
+[Pydantic AI #17772](https://github.com/pydantic/pydantic-ai/issues/17772)
+reports that reordering evaluators can hide a change in the baseline diff.
+Here is the two-case version in Pydantic Evals 2.81.0. Both trials reverse
+the order of `HasPrice` and `HasDate`.
+
+| Trial | Baseline diff on the quote | Results changed by case and check name |
+| --- | --- | ---: |
+| Keep both answers | `✔✗ → ✗✔` | 0 of 4 |
+| Swap the answers | `✔✗` | 4 of 4 |
+
+[Inspect the script](https://github.com/hermes-labs-ai/eval-coverage-check/blob/9f6bac4e6d6e52d98babc3f0a053786d94ec4785/examples/pydantic_groups.py)
+or run both trials with uv. The first run downloads the dependencies.
+No checkout, model or API key is required.
+
+```sh
+uv run --no-project --python 3.12 https://raw.githubusercontent.com/hermes-labs-ai/eval-coverage-check/9f6bac4e6d6e52d98babc3f0a053786d94ec4785/examples/pydantic_groups.py --compare
+```
+
+To use the example in a checkout, save the case names before evaluation and
+keep the inputs, assertion names and definitions fixed across runs.
+
+```python
+from examples.pydantic_groups import compare_assertion
+
+for row in compare_assertion(before, after, ["quote", "dispatch"], "HasPrice"):
+    if row["changed"] is None:
+        print("Unresolved", row)
+    elif row["changed"]:
+        print("Changed", row)
+```
+
+A missing case, absent assertion or case error leaves the comparison unresolved.
+Duplicate or unexpected cases, repeated attempts and report-level evaluator
+failures raise an error. The helper compares one named Boolean at a time.
+A change of label alone cannot establish that an answer improved.
 
 ## Did the required assertion run?
 
