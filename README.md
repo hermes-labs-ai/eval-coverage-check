@@ -123,6 +123,8 @@ The candidate mirrors the [20-trial test in a Marin proposal](https://github.com
 
 Use this range for equally weighted binary trials with fixed observed grades. It makes no assumption about why the grades are missing. If your policy counts a model timeout as a failure, score it that way first. Leave genuinely unknown outcomes unresolved. A limit on missing grades can determine whether to publish a partial result. It cannot, by itself, determine which model won.
 
+**Was that zero measured?** [Replay seven pairs of Waza trials](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/waza). An explicit zero, an omitted score and a null all become zero after a round trip through the v0.42.2 reader. Only one supplied a number.
+
 ## Check an Inspect run
 
 **Before evaluating**, save the intended IDs and epochs to `planned.json` from the task definition. Keep that file fixed even if the runner stops early. Building the plan from completed samples makes absent cases invisible.
