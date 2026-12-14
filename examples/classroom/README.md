@@ -1,0 +1,91 @@
+# Same score, different answers
+
+A class exercise of about ten minutes on comparing two evaluation runs. Students see two equal scores and predict what changed. Then they check the runs case by case and find a case that neither run recorded.
+
+You need a browser and a projector. There is no account, API key, install or model call. The data is made up for teaching. The timings are estimates, since we haven't run this with a class yet. Allow twelve minutes for a large one.
+
+**Students will be able to**
+
+- explain why equal accuracy doesn't mean equal answers
+- say what they would need to notice a case that left no result
+
+## Before class
+
+1. Open the [comparison page](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#compare) and click **Try two runs with matching totals**. Check that the heading says **4 of 6 cases comparable.**
+2. Open **Show planned case states locally** and zoom in until the table is readable from the back of the room. 150–200% works on a 1280×720 display. At 250% the last column is cut off.
+3. Reload to hide the result, then scroll up to the button. The case names give away the answers, so keep the page off the projector until students have made their predictions.
+4. Copy the slide below.
+
+## Slide
+
+> Imagine we gave an AI model the same questions before and after an update. We call each question a case. This table covers four cases. A scorer marked each one C (correct) or I (incorrect) in each run, and its two marks may differ. The table shows totals only. (These results are made up.)
+>
+> | Run | C | I | Accuracy |
+> | --- | ---: | ---: | ---: |
+> | Before | 2 | 2 | 50% |
+> | After | 2 | 2 | 50% |
+>
+> **How many of these four cases could have a different mark after the update? List every possible number.**
+
+## Run it
+
+| Minutes | Do this | Listen for |
+| --- | --- | --- |
+| 0–3 | Show the slide. Give pairs a minute, then take answers. | **0, 2 or 4.** To keep two correct, every C → I needs a matching I → C. |
+| 3–6 | Click **Try two runs with matching totals**. Open **Show planned case states locally** and go straight to **Show cases → Regressed**, then **Improved**. Scroll so the case is in view. Explain that “Reported pass” means C, “Reported fail” means I, and the Type and Epoch columns don't matter here. | Two of the four marks changed. `c-to-i` got worse and `i-to-c` got better, so the score stayed at 50%. |
+| 6–7 | Scroll up to the heading, **4 of 6 cases comparable.** Ask, “What happened to the other two?” Scroll back down, choose **Withheld** and say, “This one scored 0.5 both times. The page calls that ‘Other recorded score.’” | `numeric` has a score in both runs, but 0.5 is neither C nor I. The page leaves it out of the comparison. |
+| 7–10 | Choose **Missing record**. Say, “A log is the file a run saves. Neither log mentions this case. How does the page know about it?” Then ask, “What if we had built the list of cases from the results in the two logs?” | The page also reads a **roster**, a list of the six planned cases. A roster built from these results would have five cases and report none missing. |
+
+**Exit ticket or homework.** Write two sentences about these two runs that you could defend.
+
+**Model answer.** “Four of the six planned cases were marked C or I in both runs, and each run had two marked correct, but one case went from correct to incorrect and one from incorrect to correct. Of the other two, one scored 0.5 both times and one left no record.”
+
+Push back on “the update changed nothing” and “the update made the model worse.” Two marks did change. But in this example each case ran once per version, a model can answer the same question differently each time, and a scorer can make mistakes. These results can't show that the update caused either change.
+
+## Expected results
+
+| Case | Before | After | Outcome on the page |
+| --- | --- | --- | --- |
+| `kept-c` | C | C | Both correct |
+| `c-to-i` | C | I | Regressed |
+| `i-to-c` | I | C | Improved |
+| `kept-i` | I | I | Both incorrect |
+| `numeric` | 0.5 | 0.5 | Withheld |
+| `missing` | No record | No record | Missing record |
+
+The page shows 0.5 as “Other recorded score.” If the page won't load, put this table on the board at minute three.
+
+## Why the roster has to come first
+
+A useful roster is **independent** and **frozen**. Write it from the evaluation plan, not from the results. Fix it before the first run and keep a dated copy, such as a Git commit.
+
+A roster built from the results can only contain cases that left a result. To see this, [clone the repository](https://github.com/hermes-labs-ai/eval-coverage-check) and run this script from its top folder. It needs Node 22 or newer.
+
+```sh
+node examples/classroom/roster.mjs
+```
+
+```text
+Roster written before the runs: 6 planned, 1 missing, 1 withheld, 4 compared
+Roster built from the results:  5 planned, 0 missing, 1 withheld, 4 compared
+```
+
+The runs and scores are identical. Only the list of cases changed. A roster still can't tell you why a case is missing or whether the plan covered the right cases.
+
+## If students ask
+
+**The 0.5 scores match. Why not compare them?** The page compares C and I marks only. Turning 0.5 into either one would need a threshold that nobody gave it.
+
+**Don't real logs list the planned cases?** Some do. Inspect AI logs list the sample IDs selected for the run, including any that never produced a record. Cases cut by `--limit` or `--sample-id` aren't on that list. The example logs leave the list out.
+
+**Would a significance test catch the two changed marks?** McNemar's test wouldn't. It asks whether the two accuracies differ, and here the two changes cancel exactly.
+
+**Why does this matter for dangerous capability evaluations?** A score covers only the cases that were scored. If the hardest tasks crashed and never got a score, the result says nothing about them.
+
+## Go further
+
+Section 2 of the [Precise Records notebook](https://github.com/hermes-labs-ai/research-replay-labs/blob/main/notebooks/telemetry.ipynb), “Reconcile the export with the plan,” asks what pass rates are possible when one planned result is missing. It uses the Python standard library and runs offline in Jupyter. It accompanies [*Precise Records, Unstable Meanings*](https://hermes-labs.ai/research/precise-records-unstable-meanings) (Bosch, 2026), a preprint that has not been peer reviewed. The paper audits what one agent deployment's logs could and couldn't support.
+
+## Who made this
+
+Hermes Labs wrote this exercise, the checker, the notebook and the paper. The comparison page also links to our paid evaluation service. The exercise doesn't use it. You can adapt and share this guide and the checker under the [MIT license](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/LICENSE). The notebook and paper are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
