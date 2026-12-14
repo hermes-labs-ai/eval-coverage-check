@@ -6,7 +6,7 @@
 
 Open the browser comparison above and choose **Try two runs with matching totals**. The designed example shows 4 of 6 cases comparable, with one improvement and one regression. Inspect AI merged an [Analysis entry](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341) for Eval Coverage Check.
 
-**Did the new model win?** [See how 16/17 can lose to 18/20](#can-a-partial-score-beat-a-complete-run) when three trials have no grade.
+**Same answers, three points higher.** [Replay 540 archived IFEval answers](#why-did-the-same-answers-score-three-points-higher) and see how 64 missing grades changed the score.
 
 **Using Pydantic Evals?** [See how 80 passing assertions can hide a required check with no results](#did-the-required-assertion-run).
 
@@ -79,6 +79,27 @@ For a handoff, share a short description with your team. For example, the [sampl
 The receipt alone cannot distinguish those causes. Compare the runner's case list with the export before changing the scorer.
 
 If you need help deciding whether a gap should block a release, [send Hermes Labs a brief for a paid review](https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief). Include the runner and version, expected and observed counts, and the decision the gap affects. Keep raw logs, prompts, credentials and case identifiers private. [Scope and terms](https://hermes-labs.ai/services#offer) are agreed before work starts.
+
+## Why did the same answers score three points higher?
+
+We ran EvalScope 1.15.1 twice on the same archived GPT-4 answers. A prompt passes only if it meets every instruction under IFEval’s strict check.
+
+| English tokenizer data | Passed | Failed | Ungraded | Pass rate among graded prompts |
+| --- | ---: | ---: | ---: | ---: |
+| Unavailable at startup, downloads disabled | 381 | 95 | 64 | 80.04% |
+| Restored | 416 | 124 | 0 | 77.04% |
+
+**All 476 paired grades were identical.** Only 35 of the 64 restored prompts passed (54.69%). Omitting that group raised the apparent pass rate by 3.00 percentage points. The 95 graded failures still count in both runs.
+
+[Run the replay](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/ifeval_replay.py) from the repository root with [uv](https://docs.astral.sh/uv/). It downloads the pinned scorer, public inputs and tokenizer data. It needs no model or API key.
+
+```sh
+uv run --no-project examples/ifeval_replay.py
+```
+
+[JiahaoTanXX documented the missing grades in EvalScope #2390](https://github.com/modelscope/evalscope/pull/2390). We reproduced the cold and restored conditions with the released scoring adapter and used Eval Coverage Check to pair results by prompt ID. The plan includes the 540 exact prompt matches between [Google’s questions and archived answers](https://github.com/google-research/google-research/tree/26d8ccdab6fec61b5c83ad6327ea8bda9e580288/instruction_following_eval/data). Prompt 2785 differs between files and was excluded before scoring.
+
+If you can’t recover missing grades, [bound the possible result](#can-a-partial-score-beat-a-complete-run) before choosing a winner.
 
 ## Can a partial score beat a complete run?
 
