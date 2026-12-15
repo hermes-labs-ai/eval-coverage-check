@@ -15,11 +15,16 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - run: python -m pip install eval-coverage-check==0.3.0
+      - run: python -m pip install eval-coverage-check==0.4.1
       - name: Check every planned case
         shell: bash
         run: |
           eval-coverage-check inspect run.json planned.json match > "$RUNNER_TEMP/coverage.json"
+      # For public synthetic cases only, uncomment to add an editable replay.
+      # Check who can read the counts and run status in your workflow first.
+      # - name: Include a review note for the synthetic example
+      #   if: success() || failure()
+      #   run: eval-coverage-check inspect --markdown run.json planned.json match >> "$GITHUB_STEP_SUMMARY"
       - name: Retain only the aggregate receipt
         if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

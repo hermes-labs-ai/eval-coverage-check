@@ -4,7 +4,7 @@ import { InputError, MAX_CASES, parseInput, STATES } from "./coverage.mjs";
 export const transitions = ["cc", "ci", "ic", "ii", "missing", "withheld"];
 const anomalies = ["unknown_records", "duplicate_identities", "duplicate_extra_records"];
 const single = "https://hermes-labs-ai.github.io/eval-coverage-check-action/#counts=";
-const pair = "https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#pair=";
+const pair = "https://hermes-labs-ai.github.io/eval-coverage-check/#pair=";
 
 export function markdown(summary) {
   const counts = {};

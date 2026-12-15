@@ -2,11 +2,11 @@
 
 **Know what your evaluation actually measured.** Two runs can both report 50% accuracy while every answer changes. A run can also score every answer it received and quietly miss half the plan.
 
-[Compare two runs in your browser](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#compare) · [Native Inspect walkthrough](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md) · [Filter regressions in pandas](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md#filter-regressions-in-a-dataframe) · [Download the offline browser and Node CLI](https://github.com/hermes-labs-ai/eval-coverage-check/raw/main/browser/eval-coverage-check.zip)
+[Compare two runs in your browser](https://hermes-labs-ai.github.io/eval-coverage-check/#compare) · [Native Inspect walkthrough](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md) · [Filter regressions in pandas](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md#filter-regressions-in-a-dataframe) · [Download the offline browser and Node CLI](https://github.com/hermes-labs-ai/eval-coverage-check/raw/main/browser/eval-coverage-check.zip)
 
 Open the browser comparison above and choose **Try two runs with matching totals**. The designed example shows 4 of 6 cases comparable, with one improvement and one regression. Inspect AI merged an [Analysis entry](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341) for Eval Coverage Check.
 
-**Reviewing a change?** [Replay a regression and an improvement that cancel out](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#pair=%7B%22ci%22%3A1%2C%22ic%22%3A1%7D) with synthetic data. Select **Run synthetic comparison**, change one count and run it again. [Make a review note from your own run](#give-a-reviewer-a-runnable-example).
+**Reviewing a change?** [Replay a regression and an improvement that cancel out](https://hermes-labs-ai.github.io/eval-coverage-check/#pair=%7B%22ci%22%3A1%2C%22ic%22%3A1%7D) with synthetic data. Select **Run synthetic comparison**, change one count and run it again. [Make a review note from your own run](#give-a-reviewer-a-runnable-example).
 
 **Teaching evaluation?** Use the same example as a [short class exercise](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/classroom/README.md) with a slide, timings and expected answers.
 
@@ -25,13 +25,13 @@ brew install hermes-labs-ai/tap/eval-coverage-check
 Or install the base CLI with Python 3.10+.
 
 ```sh
-python -m pip install eval-coverage-check==0.4.0
+python -m pip install eval-coverage-check==0.4.1
 ```
 
 For native `.eval` files, install the Inspect extra in a separate **Python 3.11+** environment. This pins the official Inspect reader to 0.3.297.
 
 ```sh
-python -m pip install 'eval-coverage-check[inspect]==0.4.0'
+python -m pip install 'eval-coverage-check[inspect]==0.4.1'
 ```
 
 ## One pass, one missing case
@@ -83,7 +83,7 @@ A LintLang job can pass after it stops scanning the one instruction file that fa
 
 ## Give a reviewer a runnable example
 
-With version 0.4.0 or later, add `--markdown` to `audit`, `inspect` or `pair`.
+With version 0.4.1 or later, add `--markdown` to `audit`, `inspect` or `pair`.
 Run one of these commands with your own files. Omit the option for the usual JSON.
 
 ```sh

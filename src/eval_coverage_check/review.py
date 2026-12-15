@@ -6,7 +6,7 @@ from urllib.parse import quote
 from .core import _STATES
 
 _SINGLE = "https://hermes-labs-ai.github.io/eval-coverage-check-action/#counts="
-_PAIR = "https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#pair="
+_PAIR = "https://hermes-labs-ai.github.io/eval-coverage-check/#pair="
 _ANOMALIES = ("unknown_records", "duplicate_identities", "duplicate_extra_records")
 _CHANGES = ("cc", "ci", "ic", "ii", "missing", "withheld")
 

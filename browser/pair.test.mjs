@@ -202,6 +202,7 @@ test("share a comparison, rerun just the transitions and share it again", () => 
     const {summary} = compareNativeTexts(beforeText, afterText, rosterText, scorer);
     for (const key of transitions) assert.equal(summary[key], counts[key] ?? 0);
     assert.equal(summary.status === "held", Boolean(counts.held));
+    assert.ok(markdown(summary).includes("(https://hermes-labs-ai.github.io/eval-coverage-check/#pair="));
     const fragment = markdown(summary).match(/#pair=([^)]+)/)[1];
     assert.deepEqual(JSON.parse(decodeURIComponent(fragment)), counts);
   }
