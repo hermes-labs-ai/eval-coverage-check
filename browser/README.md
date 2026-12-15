@@ -1,6 +1,6 @@
 # Eval Coverage Check
 
-[Python package, native .eval support and CI](https://github.com/hermes-labs-ai/eval-coverage-check#install) · Browser and JavaScript bundle 0.4.0
+[Python package, native .eval support and CI](https://github.com/hermes-labs-ai/eval-coverage-check#install) · Browser and JavaScript bundle 0.4.1
 
 Account for a frozen evaluation roster beside the scores. Inspect a full **Inspect AI 0.3.295 or 0.3.297** JSON export locally in the browser or apply the same deterministic accounting in CI. Missing records, missing scorer results, explicit unscored results, errors, duplicate identities and unknown records remain distinct.
 
@@ -34,7 +34,7 @@ The smoke demo invokes the shipped checker on three designed native-shaped contr
 
 ## Compare two runs by case
 
-[Try two runs with matching totals](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#compare). Each synthetic run has two correct and two incorrect labels among four comparable cases. One case improves and another regresses. Of six planned cases, one has no record and another has a numeric score in both runs. Expand **Show planned case states locally** and filter for regressions to locate the changed ID and epoch.
+[Try two runs with matching totals](https://hermes-labs-ai.github.io/eval-coverage-check/#compare). Each synthetic run has two correct and two incorrect labels among four comparable cases. One case improves and another regresses. Of six planned cases, one has no record and another has a numeric score in both runs. Expand **Show planned case states locally** and filter for regressions to locate the changed ID and epoch.
 
 To compare your own runs, choose **Compare two runs**, select two full Inspect AI 0.3.295 or 0.3.297 dumps and one independently frozen roster, and enter the same scorer key for both. In CI, run the following commands using Node 22 or newer for the checker.
 
