@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 
+from .review import markdown
 from . import InputError, __version__, check, check_inspect, check_pair
 
 
@@ -32,6 +33,12 @@ def main(argv=None) -> int:
     ):
         command = commands.add_parser(name, help=help_text, description=help_text)
         command.set_defaults(function=function)
+        command.add_argument(
+            "--markdown",
+            action="store_true",
+            help="Print a review note with a synthetic replay link instead of JSON. "
+            "The link discloses aggregate counts and status.",
+        )
         if name == "pair":
             command.add_argument(
                 "--fail-on-regression",
@@ -51,6 +58,7 @@ def main(argv=None) -> int:
                 ),
             )
     arguments = vars(parser.parse_args(argv))
+    review = arguments.pop("markdown")
     strict = arguments.pop("fail_on_regression", False)
     function = arguments.pop("function")
     try:
@@ -61,7 +69,10 @@ def main(argv=None) -> int:
     except OSError:
         print("Cannot read local input.", file=sys.stderr)
         return 2
-    print(json.dumps(summary, indent=2, allow_nan=False))
+    if review:
+        print(markdown(summary), end="")
+    else:
+        print(json.dumps(summary, indent=2, allow_nan=False))
     if summary["status"] != "complete":
         return 1
     return 3 if strict and summary["ci"] else 0

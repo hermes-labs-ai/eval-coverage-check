@@ -3,7 +3,7 @@ from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-FILES = ("LICENSE", "README.md", "coverage.mjs", "inspect-json.mjs", "pair.mjs", "check-pair.mjs", "pair.test.mjs", "check-coverage.mjs", "check-inspect.mjs", "coverage.test.mjs", "smoke-demo.mjs", "make-native-fixture.py", "ci-example.yml", "index.html", "app.mjs", "style.css", "build-bundle.py")
+FILES = ("LICENSE", "README.md", "coverage.mjs", "inspect-json.mjs", "pair.mjs", "review.mjs", "check-pair.mjs", "pair.test.mjs", "check-coverage.mjs", "check-inspect.mjs", "coverage.test.mjs", "smoke-demo.mjs", "make-native-fixture.py", "ci-example.yml", "index.html", "app.mjs", "style.css", "build-bundle.py")
 with zipfile.ZipFile(ROOT / "eval-coverage-check.zip", "w", compression=zipfile.ZIP_DEFLATED) as archive:
     for name in FILES:
         info = zipfile.ZipInfo("eval-coverage-check/" + name, date_time=(2026, 12, 9, 0, 0, 0))

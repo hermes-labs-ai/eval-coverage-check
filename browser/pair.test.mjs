@@ -189,3 +189,28 @@ test("CLI emits aggregate JSON with byte hashes and bounded, private failures", 
   run(2, []);
   assert.match(run(0, ["--help"]), /Exit 1/);
 });
+
+import { pairReplay, markdown, transitions } from "./review.mjs";
+
+test("share a comparison, rerun just the transitions and share it again", () => {
+  for (const counts of [
+    { cc: 10_000 }, { ci: 1, ic: 1 }, { missing: 1 }, { withheld: 1 },
+    { missing: 1, withheld: 2, held: true }, { missing: 3, held: true },
+    { cc: 1, ci: 2, ic: 3, ii: 4, missing: 5, withheld: 6 },
+  ]) {
+    const {beforeText, afterText, rosterText, scorer} = pairReplay(JSON.stringify(counts));
+    const {summary} = compareNativeTexts(beforeText, afterText, rosterText, scorer);
+    for (const key of transitions) assert.equal(summary[key], counts[key] ?? 0);
+    assert.equal(summary.status === "held", Boolean(counts.held));
+    const fragment = markdown(summary).match(/#pair=([^)]+)/)[1];
+    assert.deepEqual(JSON.parse(decodeURIComponent(fragment)), counts);
+  }
+});
+
+test("do not construct a comparison from arbitrary or inconsistent values", () => {
+  for (const input of ['{}', 'null', '[]', '{"cc":1,"cc":2}', '{"unknown":1}', '{"ii":1,"id":"case"}',
+    '{"cc":-1,"ci":2}', '{"ci":"1"}', '{"ic":true}', '{"ic":1.5}', '{"cc":1,"held":true}',
+    '{"missing":1,"held":1}', '{"missing":1,"withheld":10000}', ' '.repeat(257) + '{"ii":1}']) {
+    assert.throws(() => pairReplay(input), InputError);
+  }
+});

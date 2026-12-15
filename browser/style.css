@@ -26,3 +26,6 @@ select:focus-visible,.table-wrap:focus-visible{outline:3px solid #9b561e;outline
   .paired .metric span{display:block;line-height:1.4}
   #local table{min-width:480px}
 }
+#pair-editor .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+#pair-editor input[type=number]{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--white);padding:12px;color:var(--ink)}
+#replay-error{font-weight:600;color:var(--warn)}

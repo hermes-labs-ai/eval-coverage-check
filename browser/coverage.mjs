@@ -1,9 +1,9 @@
 /** Eval Coverage Check: deterministic accounting, not an evaluation of correctness. */
-export const VERSION = "0.3.0";
+export const VERSION = "0.4.0";
 export const MAX_BYTES = 2 * 1024 * 1024;
 export const MAX_CASES = 10000;
 const OUTCOMES = ["pass", "fail", "scored", "unscored", "no_scorer_result"];
-const STATES = ["pass", "fail", "scored", "explicit_unscored", "no_scorer_result", "error_with_score", "error_with_unscored", "error_without_score", "missing_record", "ambiguous_record"];
+export const STATES = ["pass", "fail", "scored", "explicit_unscored", "no_scorer_result", "error_with_score", "error_with_unscored", "error_without_score", "missing_record", "ambiguous_record"];
 
 export class InputError extends Error {
   constructor(message) { super(message); this.name = "InputError"; }

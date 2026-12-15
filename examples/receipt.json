@@ -1,6 +1,6 @@
 {
   "report_schema_version": 1,
-  "checker": "hermes-eval-coverage/0.3.0",
+  "checker": "hermes-eval-coverage/0.4.0",
   "status": "incomplete",
   "run_status": "success",
   "planned_cases": 2,
