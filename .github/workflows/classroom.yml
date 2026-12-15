@@ -18,8 +18,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Verify the classroom link against the six-case comparison
+        run: node --test examples/classroom/replay.test.mjs
       - id: check
-        uses: hermes-labs-ai/eval-coverage-check-action@17d55443c83a9dd3ef859bf56a822993a675a64e
+        uses: hermes-labs-ai/eval-coverage-check-action@718ff60ce8e392c64dfe45cf3258451811e42604
         continue-on-error: true
         with:
           log: examples/classroom/run.json
@@ -34,12 +36,16 @@ jobs:
           python3 - <<'PY'
           import json, os, re
           from pathlib import Path
+          from urllib.parse import quote
 
           assert os.environ["OUTCOME"] == "failure"
           report = Path(os.environ["REPORT"]).read_text().strip()
           assert report and report in Path("examples/classroom/README.md").read_text()
           counts = re.search(r"counts: '(.+)'", report)[1]
           assert json.loads(counts) == {"fail": 1, "error_without_score": 1, "missing_record": 1}
+          compact = json.dumps(json.loads(counts), separators=(",", ":"))
+          link = "https://hermes-labs-ai.github.io/eval-coverage-check-action/#counts=" + quote(compact)
+          assert f"[Replay these counts in your browser]({link})" in report
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               print("counts=" + counts, file=output)
           PY
@@ -50,7 +56,7 @@ jobs:
     permissions: {}
     steps:
       - id: replay
-        uses: hermes-labs-ai/eval-coverage-check-action/replay@17d55443c83a9dd3ef859bf56a822993a675a64e
+        uses: hermes-labs-ai/eval-coverage-check-action/replay@718ff60ce8e392c64dfe45cf3258451811e42604
         continue-on-error: true
         with:
           counts: ${{ needs.classroom.outputs.counts }}
@@ -61,11 +67,21 @@ jobs:
           COUNTS: ${{ needs.classroom.outputs.counts }}
         run: |
           test "$OUTCOME" = failure
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          from urllib.parse import unquote
+
+          report = Path(os.environ["REPORT"]).read_text()
+          prefix = "[Replay these counts in your browser](https://hermes-labs-ai.github.io/eval-coverage-check-action/#counts="
+          fragment = re.search(re.escape(prefix) + r"([^)]+)\)", report)[1]
+          assert json.loads(unquote(fragment)) == json.loads(os.environ["COUNTS"])
+          PY
           grep -F 'Synthetic replay · incomplete' "$REPORT"
           grep -F '1 of 3 planned cases scored without error' "$REPORT"
           grep -F "counts: '$COUNTS'" "$REPORT"
-          grep -F 'uses: hermes-labs-ai/eval-coverage-check-action/replay@17d55443c83a9dd3ef859bf56a822993a675a64e' "$REPORT"
+          grep -F 'uses: hermes-labs-ai/eval-coverage-check-action/replay@718ff60ce8e392c64dfe45cf3258451811e42604' "$REPORT"
       - name: Score all three answers as incorrect and verify coverage succeeds
-        uses: hermes-labs-ai/eval-coverage-check-action/replay@17d55443c83a9dd3ef859bf56a822993a675a64e
+        uses: hermes-labs-ai/eval-coverage-check-action/replay@718ff60ce8e392c64dfe45cf3258451811e42604
         with:
           counts: '{"fail": 3}'

@@ -9,6 +9,8 @@ You need a browser and a projector. There is no account, API key, install or mod
 - explain why equal accuracy doesn't mean equal answers
 - say what they would need to notice a case that left no result
 
+For optional partner work, [trade a comparison](#can-a-classmate-reconstruct-both-scores) or [replay a missing score](#try-the-same-gap-in-github-actions) in a browser.
+
 ## Before class
 
 1. Open the [comparison page](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#compare) and click **Try two runs with matching totals**. Check that the heading says **4 of 6 cases comparable.**
@@ -54,6 +56,21 @@ Push back on “the update changed nothing” and “the update made the model w
 | `missing` | No record | No record | Missing record |
 
 The page shows 0.5 as “Other recorded score.” If the page won't load, put this table on the board at minute three.
+
+## Can a classmate reconstruct both scores?
+
+[Open the six-case replay](https://hermes-labs-ai.github.io/eval-coverage-check/#pair=%7B%22cc%22%3A1%2C%22ci%22%3A1%2C%22ic%22%3A1%2C%22ii%22%3A1%2C%22missing%22%3A1%2C%22withheld%22%3A1%7D) and select **Run synthetic comparison**. The four comparable cases give two correct answers before and two after.
+
+1. Move one case from **Both incorrect** to **Incorrect to correct**. Set those counts to 0 and 2 respectively. Keep the other four counts unchanged.
+2. Predict the new accuracies among comparable cases. Run the comparison again and select **Download review note**.
+3. Give a partner just the edited link from your note. Ask them to calculate both accuracies and explain one thing the link leaves out. They can change a different pair of counts and return a new puzzle.
+
+<details>
+<summary>Check the answer</summary>
+
+Before, the one case correct both times and the one regression give 2/4. After, the case correct both times and the two improvements give 3/4. There are still six planned cases. The missing and withheld cases supply no comparable labels. The link carries counts and status. It cannot tell your partner which questions changed or why.
+
+</details>
 
 ## Why the roster has to come first
 
@@ -114,7 +131,9 @@ The run still reports success, with one of two samples completed. Inspect does t
 
 Could a classmate reproduce the coverage result without seeing the log? The [classroom workflow](../../.github/workflows/classroom.yml) checks the report below against the files in this exercise. A second runner gets just the counts. It builds new cases and checks that the same gap appears.
 
-Expand the example to run it in another repository. Then try `{"fail": 3}`. Predict whether coverage will pass before you run it.
+Follow **Replay these counts in your browser** below. Predict what will happen to coverage, then choose **Score all three as wrong**. All three cases now have scores, even though none passed. Expand **Get a browser link or GitHub workflow** to give a partner the changed example. No repository or account is needed.
+
+For a CI exercise, expand **Reproduce these counts in another repository** instead. Try `{"fail": 3}` on the second run.
 
 ### Evaluation coverage · incomplete
 
@@ -123,6 +142,8 @@ Expand the example to run it in another repository. Then try `{"fail": 3}`. Pred
 fail **1** · error without score **1** · missing record **1**
 
 Compare the frozen plan with the export before changing the scorer.
+
+[Replay these counts in your browser](https://hermes-labs-ai.github.io/eval-coverage-check-action/#counts=%7B%22fail%22%3A1%2C%22error_without_score%22%3A1%2C%22missing_record%22%3A1%7D) · The link contains the counts above. Review them before sharing.
 
 <details>
 <summary>Reproduce these counts in another repository</summary>
@@ -139,7 +160,7 @@ jobs:
   replay:
     runs-on: ubuntu-latest
     steps:
-      - uses: hermes-labs-ai/eval-coverage-check-action/replay@17d55443c83a9dd3ef859bf56a822993a675a64e
+      - uses: hermes-labs-ai/eval-coverage-check-action/replay@718ff60ce8e392c64dfe45cf3258451811e42604
         with:
           counts: '{"fail": 1, "error_without_score": 1, "missing_record": 1}'
 ```
@@ -150,7 +171,7 @@ For real data, grant `contents: read`, add a checkout step and replace the repla
 Use your own paths and scorer key.
 
 ```yaml
-- uses: hermes-labs-ai/eval-coverage-check-action@17d55443c83a9dd3ef859bf56a822993a675a64e
+- uses: hermes-labs-ai/eval-coverage-check-action@718ff60ce8e392c64dfe45cf3258451811e42604
   with:
     log: evals/run.json
     roster: evals/planned.json
@@ -159,7 +180,7 @@ Use your own paths and scorer key.
 
 </details>
 
-[Check your own Inspect export with Eval Coverage Check](https://github.com/hermes-labs-ai/eval-coverage-check-action/tree/17d55443c83a9dd3ef859bf56a822993a675a64e#eval-coverage-check-action) · [Try the local browser checker](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#your-run)
+[Check your own Inspect export with Eval Coverage Check](https://github.com/hermes-labs-ai/eval-coverage-check-action/tree/718ff60ce8e392c64dfe45cf3258451811e42604#eval-coverage-check-action) · [Try the local browser checker](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#your-run)
 
 ## Go further
 
