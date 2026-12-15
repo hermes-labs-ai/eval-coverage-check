@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use Eval Coverage Check, please cite the software using this metadata."
+type: software
+title: "Eval Coverage Check"
+authors:
+  - name: "Hermes Labs"
+version: "0.4.1"
+repository-code: "https://github.com/hermes-labs-ai/eval-coverage-check"
+url: "https://hermes-labs-ai.github.io/eval-coverage-check/"
+license: MIT
+abstract: "Audit planned and scored evaluation cases and compare Inspect AI runs locally."
