@@ -75,6 +75,10 @@ uv run --no-project --python 3.11 --with . python examples/skill_contrast.py
 
 Both evaluations are complete. The older release gets two of three cases right and the newer one gets all three. The scanner's `ERROR` on the broken header is a correct answer. The evaluator successfully scored it. If you omit that observation, the planned third case stays visible as missing. This small example isolates one change in behavior and gives no estimate of overall accuracy.
 
+## Did a finding disappear because the scan got narrower?
+
+A LintLang job can pass after it stops scanning the one instruction file that failed. [Check the full scan against a frozen path list](examples/lintlang/README.md) to separate missing files from improvements. A second replay keeps the total at two passes out of three while a failure moves to another file. The example works with LintLang 0.10.0 and Eval Coverage Check 0.3.0.
+
 ## Where did the missing cases go?
 
 A successful run can leave an incomplete receipt. Start with the counts in the receipt, then inspect the corresponding records locally.
