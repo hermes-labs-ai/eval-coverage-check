@@ -208,6 +208,8 @@ File functions return `summary` and roster-ordered `details`. Keep details priva
 
 Use the [Eval Coverage Check Action](https://github.com/marketplace/actions/eval-coverage-check) (`hermes-labs-ai/eval-coverage-check-action@v0.1.0`) on Linux or macOS runners. Give it a full Inspect AI JSON export, an independently planned roster, and the exact scorer key.
 
+To give a reviewer a runnable example without sharing your log, use the [action with job summaries](https://github.com/hermes-labs-ai/eval-coverage-check-action/tree/17d55443c83a9dd3ef859bf56a822993a675a64e) pinned in the [classroom workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/.github/workflows/classroom.yml). [Try a generated report](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/classroom#try-the-same-gap-in-github-actions) from a run with a wrong answer, a crash and a missing record. The older Marketplace tag above only prints JSON.
+
 Keep the evaluation's quality check. Add [this GitHub Actions workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/coverage.yml) for coverage, or run the same command on a trusted local runner.
 
 ```sh
