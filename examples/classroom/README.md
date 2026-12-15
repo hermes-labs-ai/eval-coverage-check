@@ -110,6 +110,57 @@ To use the browser instead, download both files and open the [comparison page](h
 
 The run still reports success, with one of two samples completed. Inspect does that when a run is set to tolerate errors. A score from this run would count only `wrong-answer`.
 
+## Try the same gap in GitHub Actions
+
+Could a classmate reproduce the coverage result without seeing the log? The [classroom workflow](../../.github/workflows/classroom.yml) checks the report below against the files in this exercise. A second runner gets just the counts. It builds new cases and checks that the same gap appears.
+
+Expand the example to run it in another repository. Then try `{"fail": 3}`. Predict whether coverage will pass before you run it.
+
+### Evaluation coverage · incomplete
+
+**1 of 3 planned cases scored without error**
+
+fail **1** · error without score **1** · missing record **1**
+
+Compare the frozen plan with the export before changing the scorer.
+
+<details>
+<summary>Reproduce these counts in another repository</summary>
+
+Save as `.github/workflows/coverage-demo.yml` on the default branch and choose **Run workflow**.
+Expect it to **fail the coverage check**. The example creates synthetic records from these counts.
+It cannot recover the original cases or explain their cause.
+
+```yaml
+name: Replay evaluation coverage
+on: workflow_dispatch
+permissions: {}
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hermes-labs-ai/eval-coverage-check-action/replay@17d55443c83a9dd3ef859bf56a822993a675a64e
+        with:
+          counts: '{"fail": 1, "error_without_score": 1, "missing_record": 1}'
+```
+
+Compare `{"pass": 3}` with `{"pass": 2, "missing_record": 1}` to see one missing case change the result.
+
+For real data, grant `contents: read`, add a checkout step and replace the replay step with this one.
+Use your own paths and scorer key.
+
+```yaml
+- uses: hermes-labs-ai/eval-coverage-check-action@17d55443c83a9dd3ef859bf56a822993a675a64e
+  with:
+    log: evals/run.json
+    roster: evals/planned.json
+    scorer: match
+```
+
+</details>
+
+[Check your own Inspect export with Eval Coverage Check](https://github.com/hermes-labs-ai/eval-coverage-check-action/tree/17d55443c83a9dd3ef859bf56a822993a675a64e#eval-coverage-check-action) · [Try the local browser checker](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#your-run)
+
 ## Go further
 
 Section 2 of the [Precise Records notebook](https://github.com/hermes-labs-ai/research-replay-labs/blob/main/notebooks/telemetry.ipynb), “Reconcile the export with the plan,” asks what pass rates are possible when one planned result is missing. It uses the Python standard library and runs offline in Jupyter. It accompanies [*Precise Records, Unstable Meanings*](https://hermes-labs.ai/research/precise-records-unstable-meanings) (Bosch, 2026), a preprint that has not been peer reviewed. The paper audits what one agent deployment's logs could and couldn't support.

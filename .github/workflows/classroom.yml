@@ -1,0 +1,71 @@
+name: Reproduce the classroom coverage report
+on:
+  workflow_dispatch:
+  push:
+    paths: ['examples/classroom/**', '.github/workflows/classroom.yml']
+  pull_request:
+    paths: ['examples/classroom/**', '.github/workflows/classroom.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  classroom:
+    runs-on: ubuntu-latest
+    outputs:
+      counts: ${{ steps.example.outputs.counts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: check
+        uses: hermes-labs-ai/eval-coverage-check-action@17d55443c83a9dd3ef859bf56a822993a675a64e
+        continue-on-error: true
+        with:
+          log: examples/classroom/run.json
+          roster: examples/classroom/planned.json
+          scorer: answer
+      - name: Check the published report and extract only synthetic counts
+        id: example
+        env:
+          REPORT: ${{ steps.check.outputs.report }}
+          OUTCOME: ${{ steps.check.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+
+          assert os.environ["OUTCOME"] == "failure"
+          report = Path(os.environ["REPORT"]).read_text().strip()
+          assert report and report in Path("examples/classroom/README.md").read_text()
+          counts = re.search(r"counts: '(.+)'", report)[1]
+          assert json.loads(counts) == {"fail": 1, "error_without_score": 1, "missing_record": 1}
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("counts=" + counts, file=output)
+          PY
+
+  reader:
+    needs: classroom
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - id: replay
+        uses: hermes-labs-ai/eval-coverage-check-action/replay@17d55443c83a9dd3ef859bf56a822993a675a64e
+        continue-on-error: true
+        with:
+          counts: ${{ needs.classroom.outputs.counts }}
+      - name: Verify the new runner produced another runnable report
+        env:
+          REPORT: ${{ steps.replay.outputs.report }}
+          OUTCOME: ${{ steps.replay.outcome }}
+          COUNTS: ${{ needs.classroom.outputs.counts }}
+        run: |
+          test "$OUTCOME" = failure
+          grep -F 'Synthetic replay · incomplete' "$REPORT"
+          grep -F '1 of 3 planned cases scored without error' "$REPORT"
+          grep -F "counts: '$COUNTS'" "$REPORT"
+          grep -F 'uses: hermes-labs-ai/eval-coverage-check-action/replay@17d55443c83a9dd3ef859bf56a822993a675a64e' "$REPORT"
+      - name: Score all three answers as incorrect and verify coverage succeeds
+        uses: hermes-labs-ai/eval-coverage-check-action/replay@17d55443c83a9dd3ef859bf56a822993a675a64e
+        with:
+          counts: '{"fail": 3}'
