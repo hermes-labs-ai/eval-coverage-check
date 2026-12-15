@@ -34,4 +34,7 @@ Issues = "https://github.com/hermes-labs-ai/eval-coverage-check/issues"
 path = "src/eval_coverage_check/_version.py"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/examples", "/browser", "/CONTRIBUTING.md", "/SECURITY.md"]
+include = [
+  "/src", "/tests", "/examples", "/browser", "/CONTRIBUTING.md", "/SECURITY.md",
+  "/CITATION.cff", "/codemeta.json",
+]

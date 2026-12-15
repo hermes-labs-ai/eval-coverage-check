@@ -1,0 +1,15 @@
+{
+  "@context": "https://w3id.org/codemeta/3.1",
+  "@type": "SoftwareSourceCode",
+  "name": "Eval Coverage Check",
+  "description": "Audit planned and scored evaluation cases and compare Inspect AI runs locally.",
+  "author": [{"@type": "Organization", "name": "Hermes Labs"}],
+  "version": "0.4.1",
+  "codeRepository": "https://github.com/hermes-labs-ai/eval-coverage-check",
+  "url": "https://hermes-labs-ai.github.io/eval-coverage-check/",
+  "license": "https://spdx.org/licenses/MIT",
+  "programmingLanguage": "Python",
+  "runtimePlatform": "Python >=3.10",
+  "identifier": ["https://pypi.org/project/eval-coverage-check/0.4.1/"],
+  "keywords": ["Inspect AI", "evaluation coverage", "paired regression"]
+}
