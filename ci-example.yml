@@ -1,0 +1,30 @@
+# Add the source files to tools/eval-coverage in your repository.
+# Preserve your runner's own pass/fail job; this job only accounts for coverage.
+name: Evaluation coverage
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Run your existing evaluation task here, using its normal pinned environment.
+      # The task must write one run.eval and use an independently frozen planned.json.
+      - name: Account for the planned cohort
+        shell: bash
+        run: |
+          set -euo pipefail
+          inspect log dump run.eval | \
+            node tools/eval-coverage/check-inspect.mjs --stdin planned.json compare_answer \
+            > coverage.json
+      - name: Save aggregate coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-coverage
+          path: coverage.json
+          if-no-files-found: ignore
