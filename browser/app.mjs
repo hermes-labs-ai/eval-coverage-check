@@ -1,3 +1,4 @@
+import { markdown, pairReplay, readCounts, transitions } from "./review.mjs";
 import { compareNativeTexts, pairExample } from "./pair.mjs";
 import { audit, EXAMPLE, MAX_BYTES } from "./coverage.mjs";
 import { inspectNativeText, MAX_LOG_BYTES } from "./inspect-json.mjs";
@@ -102,6 +103,7 @@ function render(result, isExample) {
   else renderSingle(result);
   $("result").hidden = false;
   $("input-error").hidden = true;
+  $("review").disabled = false;
   $("download").disabled = false;
   $("result-title").focus({ preventScroll: true });
   $("result").scrollIntoView({ block: "start" });
@@ -118,6 +120,7 @@ function resetResults() {
   receipt = null;
   pairs = [];
   $("check").disabled = false;
+  $("review").disabled = true;
   $("download").disabled = true;
   $("result").hidden = true;
   $("local").open = false;
@@ -187,11 +190,67 @@ $("check-form").addEventListener("submit", event => {
 $("clear").addEventListener("click", () => {
   resetResults();
   $("check-form").reset();
+  if (location.hash.startsWith("#pair=")) {
+    history.replaceState(null, "", location.pathname + location.search);
+    $("pair-editor").hidden = true;
+    $("replay-form").reset();
+  }
   updateMode();
 });
-$("download").addEventListener("click", () => {
-  if (!receipt) return;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(receipt, null, 2) + "\n"], { type: "application/json" }));
-  const link = document.createElement("a"); link.href = url; link.download = "eval-coverage-receipt.json"; link.click();
+function save(contents, type, name) {
+  const url = URL.createObjectURL(new Blob([contents], { type }));
+  const link = document.createElement("a"); link.href = url; link.download = name; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("download").addEventListener("click", () => {
+  if (receipt) save(JSON.stringify(receipt, null, 2) + "\n", "application/json", "eval-coverage-receipt.json");
 });
+$("review").addEventListener("click", () => {
+  if (receipt) save(markdown(receipt), "text/markdown;charset=utf-8", "eval-coverage-review.md");
+});
+
+const replay = $("replay-form");
+function loadReplay() {
+  const active = location.hash.startsWith("#pair=");
+  if (active || !$("pair-editor").hidden) resetResults();
+  $("pair-editor").hidden = !active;
+  if (!active) return;
+  const raw = location.hash.slice(6);
+  let counts;
+  try {
+    if (raw.length > 768) throw new Error();
+    counts = readCounts(decodeURIComponent(raw));
+    $("replay-error").hidden = true;
+  } catch {
+    counts = {};
+    $("replay-error").textContent = "Invalid replay link. Enter counts to try a new example.";
+    $("replay-error").hidden = false;
+  }
+  for (const key of transitions) replay.elements[key].value = counts[key] ?? 0;
+  replay.elements.held.checked = counts.held === true;
+  $("pair-editor").scrollIntoView({ block: "start" });
+}
+replay.addEventListener("input", () => {
+  resetResults();
+  $("replay-error").hidden = true;
+});
+replay.addEventListener("submit", event => {
+  event.preventDefault();
+  const counts = Object.fromEntries(transitions.map(key => [key, replay.elements[key].valueAsNumber]));
+  counts.held = replay.elements.held.checked;
+  let example;
+  try {
+    example = pairReplay(JSON.stringify(counts));
+  } catch (error) {
+    $("replay-error").textContent = error.message;
+    $("replay-error").hidden = false;
+    return;
+  }
+  $("replay-error").hidden = true;
+  run(true, () => {
+    const input = text => ({ text, bytes: new TextEncoder().encode(text) });
+    return compare(input(example.beforeText), input(example.afterText), input(example.rosterText), example.scorer);
+  });
+});
+window.addEventListener("hashchange", loadReplay);
+loadReplay();

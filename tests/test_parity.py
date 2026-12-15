@@ -86,21 +86,35 @@ class CliParity(unittest.TestCase):
             if strict:
                 args.insert(0, "--fail-on-regression")
             reports = []
+            notes = []
             for cli in commands:
                 result = subprocess.run(
                     [*cli, *args], check=False, capture_output=True, timeout=15
                 )
                 self.assertNotIn(b"PRIVATE", result.stdout + result.stderr)
                 self.assertEqual(result.returncode, code, (cli, result.stderr))
+                note = subprocess.run(
+                    [*cli, "--markdown", *args], capture_output=True, timeout=15
+                )
+                self.assertEqual(note.returncode, code, (cli, note.stderr))
+                self.assertNotIn(b"PRIVATE", note.stdout + note.stderr)
+                for digest in hashes.values():
+                    self.assertNotIn(digest.encode(), note.stdout)
                 if code == 2:
+                    self.assertEqual(note.stdout, b"")
+                    self.assertTrue(note.stderr)
                     self.assertEqual(result.stdout, b"")
                     self.assertTrue(result.stderr)
                     continue
+                self.assertFalse(note.stderr)
+                self.assertIn(b"#pair=" if command == "pair" else b"#counts=", note.stdout)
+                notes.append(note.stdout)
                 report = json.loads(result.stdout)
                 self.assertEqual(report["status"], status)
                 self.assertEqual({key: report[key] for key in hashes}, hashes)
                 reports.append(report)
             if reports:
+                self.assertEqual(notes[0], notes[1])
                 # Dict equality alone treats False and 0 as interchangeable.
                 self.assertEqual(
                     json.dumps(reports[0], sort_keys=True, indent=2),

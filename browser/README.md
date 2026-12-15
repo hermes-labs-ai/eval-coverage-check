@@ -1,10 +1,26 @@
 # Eval Coverage Check
 
-[Python package, native .eval support and CI](https://github.com/hermes-labs-ai/eval-coverage-check#install) · Browser and JavaScript bundle 0.3.0
+[Python package, native .eval support and CI](https://github.com/hermes-labs-ai/eval-coverage-check#install) · Browser and JavaScript bundle 0.4.0
 
 Account for a frozen evaluation roster beside the scores. Inspect a full **Inspect AI 0.3.295 or 0.3.297** JSON export locally in the browser or apply the same deterministic accounting in CI. Missing records, missing scorer results, explicit unscored results, errors, duplicate identities and unknown records remain distinct.
 
 This is a coverage check, not a new detector, benchmark, security guarantee or correctness assessment. A complete report can contain failed evaluations. It cannot establish that the roster or scorer is right, explain why a record is missing, or select the correct retry on your behalf.
+
+## Share a review note
+
+Choose **Download review note** after checking a run or comparison. On Node,
+put `--markdown` first after the script name to print the note in place of
+JSON. For example, run `node check-coverage.mjs --markdown input.json`.
+The exit policy stays the same. The Python CLI uses the same flag after its
+subcommand.
+
+Review the note before sharing it. Anyone with its link can read the counts
+and status. Opening it visits a public page. The counts are in the fragment,
+which may remain in browser history. The example uses synthetic records and
+omits input hashes and case IDs. For a comparison only the six transition
+totals and the hold decision survive. A cancelled run illustrates a hold,
+numeric scores stand in for withheld cases and missing rows are absent on
+both sides. No claim is made about what caused the original result.
 
 ## Try the CLI without Inspect or an account
 

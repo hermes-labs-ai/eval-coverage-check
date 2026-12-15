@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+import { markdown } from "./review.mjs";
 import { open } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { inspectText, MAX_BYTES } from "./coverage.mjs";
 
+const review = process.argv[2] === "--markdown";
+if (review) process.argv.splice(2, 1);
 if (process.argv.length !== 3 || ["--help", "-h"].includes(process.argv[2])) {
-  console.log("Usage: node check-coverage.mjs input.json\n       node check-coverage.mjs --stdin\nWrites an aggregate JSON report to stdout. Exit 0: score evidence complete (evaluation failures may exist); 1: incomplete or held; 2: invalid input or read error. One run/attempt/scorer per file. No network or npm dependencies.");
+  console.log("Usage: node check-coverage.mjs [--markdown] input.json\n       node check-coverage.mjs [--markdown] --stdin\nWrites an aggregate JSON report to stdout. With --markdown, prints a review link containing counts and status instead of JSON. Exit 0: score evidence complete (evaluation failures may exist); 1: incomplete or held; 2: invalid input or read error. One run/attempt/scorer per file. No network or npm dependencies.");
   process.exit(process.argv.length === 3 ? 0 : 2);
 }
 let file;
@@ -37,7 +40,8 @@ try {
   const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   const { summary } = inspectText(text);
   summary.source_sha256 = createHash("sha256").update(bytes).digest("hex");
-  console.log(JSON.stringify(summary, null, 2));
+  if (review) process.stdout.write(markdown(summary));
+  else console.log(JSON.stringify(summary, null, 2));
   process.exitCode = summary.status === "complete" ? 0 : 1;
 } catch (error) {
   // Input validation messages contain locations, not submitted values or paths.

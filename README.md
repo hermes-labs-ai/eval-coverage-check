@@ -6,6 +6,8 @@
 
 Open the browser comparison above and choose **Try two runs with matching totals**. The designed example shows 4 of 6 cases comparable, with one improvement and one regression. Inspect AI merged an [Analysis entry](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341) for Eval Coverage Check.
 
+**Reviewing a change?** [Replay a regression and an improvement that cancel out](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#pair=%7B%22ci%22%3A1%2C%22ic%22%3A1%7D) with synthetic data. Select **Run synthetic comparison**, change one count and run it again. [Make a review note from your own run](#give-a-reviewer-a-runnable-example).
+
 **Teaching evaluation?** Use the same example as a [short class exercise](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/classroom/README.md) with a slide, timings and expected answers.
 
 **Same answers, three points higher.** [Replay 540 archived IFEval answers](#why-did-the-same-answers-score-three-points-higher) and see how 64 missing grades changed the score.
@@ -23,13 +25,13 @@ brew install hermes-labs-ai/tap/eval-coverage-check
 Or install the base CLI with Python 3.10+.
 
 ```sh
-python -m pip install eval-coverage-check==0.3.0
+python -m pip install eval-coverage-check==0.4.0
 ```
 
 For native `.eval` files, install the Inspect extra in a separate **Python 3.11+** environment. This pins the official Inspect reader to 0.3.297.
 
 ```sh
-python -m pip install 'eval-coverage-check[inspect]==0.3.0'
+python -m pip install 'eval-coverage-check[inspect]==0.4.0'
 ```
 
 ## One pass, one missing case
@@ -78,6 +80,30 @@ Both evaluations are complete. The older release gets two of three cases right a
 ## Did a finding disappear because the scan got narrower?
 
 A LintLang job can pass after it stops scanning the one instruction file that failed. [Check the full scan against a frozen path list](examples/lintlang/README.md) to separate missing files from improvements. A second replay keeps the total at two passes out of three while a failure moves to another file. The example works with LintLang 0.10.0 and Eval Coverage Check 0.3.0.
+
+## Give a reviewer a runnable example
+
+With version 0.4.0 or later, add `--markdown` to `audit`, `inspect` or `pair`.
+Run one of these commands with your own files. Omit the option for the usual JSON.
+
+```sh
+eval-coverage-check audit --markdown run.json
+eval-coverage-check inspect --markdown inspect-log.json planned.json match
+eval-coverage-check pair --markdown --fail-on-regression before.json after.json planned.json match
+```
+
+Review the printed Markdown before including it in a test report. A single run
+[replays the coverage counts](https://hermes-labs-ai.github.io/eval-coverage-check-action/#counts=%7B%22pass%22%3A1%2C%22missing_record%22%3A1%7D).
+For two runs the reviewer can edit transition counts and download another
+note. The comparison keeps the C/I transitions, missing and withheld totals
+and hold decision. It cannot recover the original pairing or per-run results.
+
+The check runs locally and prints to standard output. **Anyone with the link
+can read the counts and status.** The note omits IDs, filenames, prompts,
+answers, scorer names and input hashes. Opening a link visits the public
+replay page. The counts follow the URL fragment marker and may remain in
+browser history. Generating a note makes no request and preserves the usual
+exit codes, including 1 for the missing-case example.
 
 ## Where did the missing cases go?
 
@@ -202,13 +228,13 @@ changes = check_pair("before.json", "after.json", "planned.json", "match")
 regressions = [row for row in changes["details"] if row["transition"] == "ci"]
 ```
 
-File functions return `summary` and roster-ordered `details`. Keep details private. Only the summary goes to CLI stdout. It includes the checker version and SHA-256 of the original bytes. For pairs each side identifies its adapter and checker. Recheck the same inputs and scorer to reproduce the receipt. Record the scorer separately in your run configuration. Hashes can identify known inputs and do not authenticate a plan.
+File functions return `summary` and roster-ordered `details`. Keep details private. By default the CLI prints only the JSON summary. It includes the checker version and SHA-256 of the original bytes. For pairs each side identifies its adapter and checker. Recheck the same inputs and scorer to reproduce the receipt. Record the scorer separately in your run configuration. Hashes can identify known inputs and do not authenticate a plan.
 
 ## CI
 
-Use the [Eval Coverage Check Action](https://github.com/marketplace/actions/eval-coverage-check) (`hermes-labs-ai/eval-coverage-check-action@v0.1.0`) on Linux or macOS runners. Give it a full Inspect AI JSON export, an independently planned roster, and the exact scorer key.
+Use the [Eval Coverage Check Action](https://github.com/marketplace/actions/eval-coverage-check) (`hermes-labs-ai/eval-coverage-check-action@v0.3.0`) on Linux or macOS runners. Give it a full Inspect AI JSON export, an independently planned roster, and the exact scorer key.
 
-To give a reviewer a runnable example without sharing your log, use the [action with job summaries](https://github.com/hermes-labs-ai/eval-coverage-check-action/tree/17d55443c83a9dd3ef859bf56a822993a675a64e) pinned in the [classroom workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/.github/workflows/classroom.yml). [Try a generated report](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/classroom#try-the-same-gap-in-github-actions) from a run with a wrong answer, a crash and a missing record. The older Marketplace tag above only prints JSON.
+To give a reviewer a runnable example without sharing your log, use the [action with job summaries](https://github.com/hermes-labs-ai/eval-coverage-check-action/tree/17d55443c83a9dd3ef859bf56a822993a675a64e) pinned in the [classroom workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/.github/workflows/classroom.yml). [Try a generated report](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/classroom#try-the-same-gap-in-github-actions) from a run with a wrong answer, a crash and a missing record. Version 0.3.0 adds an editable browser link to the job summary.
 
 Keep the evaluation's quality check. Add [this GitHub Actions workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/coverage.yml) for coverage, or run the same command on a trusted local runner.
 

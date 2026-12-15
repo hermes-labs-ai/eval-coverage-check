@@ -20,6 +20,25 @@
       <div class="intro-actions"><button id="example" class="primary" type="button">Try the five-case example <span aria-hidden="true">→</span></button><button id="compare" class="secondary" type="button">Try two runs with matching totals</button><a href="#your-run">Check your own run ↓</a><a href="https://github.com/hermes-labs-ai/eval-coverage-check#install">Python and CI →</a></div>
       <p class="quiet">Deterministic accounting. No model calls. This check does not assess whether the answers or scores are correct.</p>
     </section>
+    <section id="pair-editor" class="input-section" aria-labelledby="replay-title" hidden>
+      <p class="eyebrow">Synthetic comparison</p>
+      <h2 id="replay-title">Replay a change in scores</h2>
+      <p>Check the shared counts or edit them first. Only the transition totals and hold decision are reproduced. Missing cases are absent from both runs here. Numeric scores stand in for withheld pairs and a cancelled run illustrates a hold.</p>
+      <form id="replay-form">
+        <div class="fields">
+          <label>Both correct<input name="cc" type="number" min="0" max="10000" required></label>
+          <label>Correct to incorrect<input name="ci" type="number" min="0" max="10000" required></label>
+          <label>Incorrect to correct<input name="ic" type="number" min="0" max="10000" required></label>
+          <label>Both incorrect<input name="ii" type="number" min="0" max="10000" required></label>
+          <label>Missing<input name="missing" type="number" min="0" max="10000" required></label>
+          <label>Withheld<input name="withheld" type="number" min="0" max="10000" required></label>
+        </div>
+        <label><input name="held" type="checkbox"> Hold all present pairs</label>
+        <p class="quiet">Use 1 to 10,000 cases in total. For a hold, put all present cases under Withheld. Edits stay here. Download a new review note to share the revised counts.</p>
+        <button type="submit" class="primary">Run synthetic comparison</button>
+        <p id="replay-error" role="alert" hidden></p>
+      </form>
+    </section>
     <section id="result" class="result" aria-labelledby="result-title" hidden>
       <div class="result-top"><div><p id="example-label" class="eyebrow"></p><h2 id="result-title" tabindex="-1"></h2></div><span id="status" class="badge"></span></div>
       <div id="metrics" class="metrics"></div>
@@ -32,6 +51,8 @@
       </label>
       <p id="match-count" class="quiet" role="status" hidden></p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Local case states"><table><thead><tr><th scope="col">Case ID</th><th scope="col">Type</th><th scope="col">Epoch</th><th scope="col" id="first-state">State</th><th scope="col" id="second-state" hidden>After</th><th scope="col" id="outcome" hidden>Outcome</th></tr></thead><tbody id="cases"></tbody></table></div></details>
+      <button id="review" type="button" class="primary">Download review note (.md)</button>
+      <p class="quiet">The note includes a replay link. Anyone with the link can read the counts and status. Check them before sharing. No case IDs, input hashes or raw text are included.</p>
       <button id="download" type="button" class="secondary">Download aggregate receipt ↓</button>
       <p class="quiet">The receipt contains counts, checker version and input hashes. It omits case IDs, run labels, prompts, answers and tracebacks.</p>
     </section>
