@@ -364,6 +364,18 @@ Pass that roster and one boolean assertion name to `by_language`. Each case must
 separately and keeps absent cases in the plan. It hides the gap if any group has fewer than three planned
 cases by default. This illustrative cutoff makes no statistical guarantee.
 
+## Can 90% coverage miss a whole language?
+
+[Compare two reports on one page (PDF)](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/docs/worksheets/Which-language-was-missed.pdf).
+Both synthetic runs scored 27 of 30 cases and passed 24. One scored every language.
+The other missed all three Sheng cases. Its pass rate for Sheng is unknown.
+
+[Download the offline workbook (XLSX)](https://raw.githubusercontent.com/hermes-labs-ai/eval-coverage-check/main/docs/worksheets/Language-coverage.xlsx).
+In **Try counts**, change the Sheng row to 3 scored and 0 passed. Overall coverage reaches
+100%, while the pass rate among scored cases falls from 88.9% to 80%.
+The 80% coverage floor in this exercise is illustrative. Each case belongs to one group.
+Use aggregate counts only. Check the original roster for duplicate or missing IDs first.
+
 ## Which cases did both Pydantic Evals runs score?
 
 A judge times out on a different case in each run. The reported mean rises from 0.333 to 0.667. **Only 2 of 4 planned cases have scores in both runs.** Their scores stay at 0 and 1, so the mean on those same cases stays at 0.5.
