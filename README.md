@@ -396,6 +396,27 @@ This example compares one numeric score per case. It excludes a case from a side
 
 Inspired by the [paired coverage question in Pydantic AI](https://github.com/pydantic/pydantic-ai/issues/11257#issuecomment-7659673881).
 
+## Can the same reported gain hide opposite changes?
+
+A refund assistant appears to improve from 25% to 50% in both synthetic comparisons below. Each run scores four of six planned cases. Only A and B have scores in both runs. Read each column as one fixed case. A dash means a missing grade.
+
+| Comparison | Run | A | B | C | D | E | F | All scored | A and B |
+|---|---|---|---|---|---|---|---|---|---|
+| Loss | Before | 1 | 0 | 0 | 0 | – | – | 1/4 | 1/2 |
+| Loss | After | 0 | 0 | – | – | 1 | 1 | 2/4 | 0/2 |
+| Gain | Before | 0 | 0 | 1 | 0 | – | – | 1/4 | 0/2 |
+| Gain | After | 1 | 0 | – | – | 1 | 0 | 2/4 | 1/2 |
+
+[Replay both controls](examples/paired_controls.py) from a source checkout with Python 3.12 and uv.
+
+```sh
+uv run --no-project examples/paired_controls.py
+```
+
+The script runs four reports each in Pydantic Evals 2.81.0 and Inspect AI 0.3.297. It injects evaluator timeouts in Pydantic and solver timeouts in Inspect with scoring on error off. It uses a mock model and needs no API key. After dependency installation, the replay can run offline.
+
+A release report that shows only the two means, the scored counts and even the overlap count gives identical evidence for both comparisons. Check that it also distinguishes the loss on A from the gain on A. Neither comparison settles the direction across all six cases. For each comparison, filling the four missing binary grades gives one possible loss, four ties and eleven gains. Those counts describe possibilities, not probabilities.
+
 ## Other producers and limits
 
 - [Promptfoo replay](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/promptfoo) shows one real Echo assertion failure and a separately missing case. It is scoped to that suite.
