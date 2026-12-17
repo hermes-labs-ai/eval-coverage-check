@@ -28,6 +28,13 @@ export function normalizeInspect(log, planned, scorer) {
     if (declaration.score_name != null && typeof declaration.score_name !== "string") fail("Invalid scorer key.");
     const name = declaration.score_name || declaration.name;
     if (typeof name !== "string") fail("Invalid native scorer declaration.");
+    // Inspect can assign numeric suffixes per sample across scoring passes.
+    if (known.has(name) && typeof scorer === "string" && scorer.startsWith(name)) {
+      const suffix = scorer.slice(name.length);
+      if (!suffix || /^[1-9][0-9]*$/.test(suffix)) {
+        fail("Repeated Inspect scorer name. Use a log with distinct score names.");
+      }
+    }
     known.add(name);
   }
   const records = log.samples.map((sample, index) => {
