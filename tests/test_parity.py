@@ -63,7 +63,9 @@ def log(*values, version="0.3.297"):
 class CliParity(unittest.TestCase):
     maxDiff = None
 
-    def check(self, command, status, *inputs, strict=False, regression=False):
+    def check(
+        self, command, status, *inputs, strict=False, regression=False, scorer=SCORER
+    ):
         code = {"complete": 0, "incomplete": 1, "held": 1, "invalid": 2}[status]
         if regression:
             code = 3
@@ -82,7 +84,7 @@ class CliParity(unittest.TestCase):
                 args.append(str(path))
                 hashes[field] = hashlib.sha256(payload).hexdigest()
             if command != "audit":
-                args.append(SCORER)
+                args.append(scorer)
             if strict:
                 args.insert(0, "--fail-on-regression")
             reports = []
@@ -191,6 +193,43 @@ class CliParity(unittest.TestCase):
                 data["eval"]["scorers"][0]["score_name"] = alias
                 self.check("inspect", "invalid", data, PLAN)
         self.check("inspect", "invalid", log(10**320, 1, 0, 0), PLAN)
+
+    def test_repeated_scorers_do_not_combine_passes(self):
+        # Three rows get the appended grade under the original key. On
+        # the already-scored fourth row the same pass uses a suffix.
+        valid = log("C", "I", "I", "C")
+        split = log("C", "I", "I", "C")
+        split["eval"]["scorers"] = [{"name": SCORER}, {"name": SCORER}]
+        split["samples"][-1]["scores"][SCORER + "1"] = {"value": "I"}
+        self.check("inspect", "invalid", split, PLAN)
+        self.check("pair", "invalid", valid, split, PLAN)
+        self.check("pair", "invalid", split, valid, PLAN)
+
+    def test_scorer_names_after_rescoring(self):
+        data = log("C", "I", "I", "C")
+        # Explicit distinct names disambiguate repeated functions.
+        first = data["eval"]["scorers"][0]
+        second = {"name": first["name"], "score_name": "other"}
+        data["eval"]["scorers"].append(second)
+        self.check("inspect", "complete", data, PLAN)
+        second["score_name"] = SCORER
+        self.check("inspect", "invalid", data, PLAN)
+        data["eval"]["scorers"] = [{"name": "other"}] * 2 + [first]
+        self.check("inspect", "complete", data, PLAN)
+
+    def test_generated_suffix_can_shift_between_samples(self):
+        data = log("C", "I", "I", "C")
+        data["eval"]["scorers"] = [{"name": SCORER}] * 2
+        for suffix, status in [
+            ("1", "invalid"),
+            ("12", "invalid"),
+            ("0", "complete"),
+            ("_v2", "complete"),
+        ]:
+            with self.subTest(suffix=suffix):
+                for sample in data["samples"]:
+                    sample["scores"][SCORER + suffix] = {"value": "C"}
+                self.check("inspect", status, data, PLAN, scorer=SCORER + suffix)
 
     def test_invalidated_evidence_never_passes(self):
         valid = log("C", "C", "C", "C")
