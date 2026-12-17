@@ -14,6 +14,8 @@ Open the browser comparison above and choose **Try two runs with matching totals
 
 **Using Pydantic Evals?** [Catch four changed results at 50%](#can-all-four-checks-change-at-50) or [find a required check missing from 80 passes](#did-the-required-assertion-run).
 
+**Using Phoenix?** [See why a 1/1 retry leaves a four-ticket review open](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/phoenix_retry).
+
 ## Install
 
 For JSON files on macOS, install the base CLI from the [Hermes Labs Homebrew tap](https://github.com/hermes-labs-ai/homebrew-tap/blob/main/Formula/eval-coverage-check.rb).

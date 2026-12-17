@@ -1,0 +1,70 @@
+[
+  {
+    "schema_version": 1,
+    "run": {
+      "id": "routing-v1",
+      "attempt": "initial",
+      "scorer": "exact"
+    },
+    "planned": [
+      {
+        "id": "refund",
+        "epoch": 1
+      },
+      {
+        "id": "address",
+        "epoch": 1
+      },
+      {
+        "id": "invoice",
+        "epoch": 1
+      },
+      {
+        "id": "return",
+        "epoch": 1
+      }
+    ],
+    "records": [
+      {
+        "id": "refund",
+        "epoch": 1,
+        "outcome": "pass",
+        "error": false
+      },
+      {
+        "id": "address",
+        "epoch": 1,
+        "outcome": "fail",
+        "error": false
+      },
+      {
+        "id": "invoice",
+        "epoch": 1,
+        "outcome": "no_scorer_result",
+        "error": true
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "run": {
+      "id": "routing-v1",
+      "attempt": "retry",
+      "scorer": "exact"
+    },
+    "planned": [
+      {
+        "id": "return",
+        "epoch": 1
+      }
+    ],
+    "records": [
+      {
+        "id": "return",
+        "epoch": 1,
+        "outcome": "pass",
+        "error": false
+      }
+    ]
+  }
+]
