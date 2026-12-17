@@ -148,6 +148,43 @@ class NativeInspectTests(unittest.TestCase):
             with self.assertRaisesRegex(InputError, message):
                 inspect_log(stream.getvalue(), PLAN, "grade", native=True)
 
+    def test_order_replay_separates_missing_evidence_from_missing_order(self):
+        script = Path(__file__).resolve().parents[1] / "examples" / "inspect_orders.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "orders"
+            subprocess.run(
+                [sys.executable, str(script), str(root)],
+                cwd=tmp,
+                check=True,
+                stdout=subprocess.DEVNULL,
+                timeout=90,
+            )
+            plan = parse_input((root / "planned.json").read_bytes())
+            self.assertEqual(plan, [{"id": f"M0{i}", "epoch": 1} for i in range(1, 7)])
+            data = (root / "orders.eval").read_bytes()
+            replies = inspect_log(data, plan, "match", native=True)
+            orders = inspect_log(data, plan, "fulfilment", native=True)
+            self.assertEqual(replies["summary"]["states"]["pass"], 6)
+            self.assertEqual(orders["summary"]["status"], "incomplete")
+            self.assertEqual(orders["summary"]["score_without_error_cases"], 5)
+            self.assertEqual(
+                [row["state"] for row in orders["details"]],
+                ["pass", "fail", "fail", "pass", "no_scorer_result", "fail"],
+            )
+
+    def test_right_count_wrong_member(self):
+        import asyncio
+        from types import SimpleNamespace
+
+        from examples.inspect_orders import fulfilment
+
+        state = SimpleNamespace(
+            sample_id="M01",
+            metadata={"expected_new": 1, "new_orders": {"R51": "M99"}},
+        )
+        score = asyncio.run(fulfilment()(state, None))
+        self.assertEqual(score.value, "I")
+
     def test_mock_model_replay(self):
         generator = (
             Path(__file__).resolve().parents[1] / "browser" / "make-native-fixture.py"

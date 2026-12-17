@@ -2,6 +2,8 @@
 
 Both Inspect runs get one of two cases right. Compare the cases and you’ll find that **both answers changed**. On the same logs a second scorer, Hermes Rubric, returns only one numeric score per run. The two scorers need separate coverage checks.
 
+**Does a correct reply mean the order went through?** [Check answers and order records separately](#check-answers-and-order-records-separately) in one run.
+
 ## Reproduce locally
 
 From the repository root, in a fresh Python 3.12 virtual environment, run the following commands. Use a new destination directory each time.
@@ -72,3 +74,37 @@ inspect log dump demo/after.eval > demo/after.json
 ```
 
 Open [Compare two runs](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#compare), select both full JSON exports and `demo/planned.json`, then enter `match`. Expand **Show planned case states locally**. Keep real logs and exports private because they can include prompts, model responses and scorer metadata.
+
+## Check answers and order records separately
+
+A member asks for a replacement card only if there’s no order in progress. The agent says the existing order is still open. The queue shows a second order, R53. Which check caught the duplicate?
+
+[Replay the fulfilment counts in your browser](https://hermes-labs-ai.github.io/eval-coverage-check-action/#counts=%7B%22pass%22%3A2%2C%22fail%22%3A3%2C%22no_scorer_result%22%3A1%7D). The link recreates the totals with synthetic data. Run the example below to see which cases failed and why.
+
+Run [the membership desk example](inspect_orders.py) from the repository root with [uv](https://docs.astral.sh/uv/) and a new output directory. The first run downloads the pinned dependencies. Inspect uses a mock model, scripted replies and fictional service records. No account or live queue is involved.
+
+```sh
+uv run --no-project examples/inspect_orders.py orders
+```
+
+The script saves the six planned IDs before running Inspect. It reads the same native log twice. The first scorer checks the wording. The second checks the number and owner of new orders for each request.
+
+| Member | Expected new orders | Service observation | Reply matches | Fulfilment |
+| --- | ---: | --- | --- | --- |
+| M01 | 1 | R51 for M01 | Yes | Pass |
+| M02 | 1 | Complete log, no new order | Yes | Fail |
+| M03 | 0 | R53 despite an open order | Yes | Fail |
+| M04 | 0 | No order for an information request | Yes | Pass |
+| M05 | 1 | Incomplete log | Yes | Unscored |
+| M06 | 0 | R56 for M99 after a status question | Yes | Fail |
+
+**Five cases scored, two passed.** Three failures still count towards coverage. For M05, an incomplete service log leaves the outcome unknown. The scorer returns no result. M02 shows why that distinction matters. Only a complete log supports a finding that no order was created.
+
+To audit the file independently, run these commands with the Inspect extra installed. The first exits 0. The second exits 1 with one `no_scorer_result` even though the run itself succeeded.
+
+```sh
+eval-coverage-check inspect orders/orders.eval orders/planned.json match
+eval-coverage-check inspect orders/orders.eval orders/planned.json fulfilment
+```
+
+For a real workflow, isolate each trial and tie every new order to the request that caused it. Count distinct order IDs across members after processing settles. Keep the original records private. These checks cannot establish whether a card was delivered.
