@@ -1,6 +1,6 @@
 # Eval Coverage Check
 
-[Python package, native .eval support and CI](https://github.com/hermes-labs-ai/eval-coverage-check#install) · Browser and JavaScript bundle 0.4.2.dev1
+[Python package, native .eval support and CI](https://github.com/hermes-labs-ai/eval-coverage-check#install) · Browser and JavaScript bundle 0.4.2
 
 Account for a frozen evaluation roster beside the scores. Inspect a full **Inspect AI 0.3.295 or 0.3.297** JSON export locally in the browser or apply the same deterministic accounting in CI. Missing records, missing scorer results, explicit unscored results, errors, duplicate identities and unknown records remain distinct.
 
@@ -145,7 +145,7 @@ The browser and native CLI use `inspect-json.mjs` and `coverage.mjs`. Native int
 
 ## Repeated scorer names
 
-A rescore can put a new grade under `match` on one sample and `match1` on another. When a header repeats an effective name (the explicit score name or, by default, the scorer name), this source build rejects that key and potential numbered variants such as `match1`. The same check applies to either side of a pair. Keep the original log and use a separately scored copy with distinct names. Previously released 0.4.1 downloads predate this guard.
+A rescore can put a new grade under `match` on one sample and `match1` on another. When a header repeats an effective name (the explicit score name or, by default, the scorer name), version 0.4.2 rejects that key and potential numbered variants such as `match1`. The same check applies to either side of a pair. Keep the original log and use a separately scored copy with distinct names. Previously released 0.4.1 downloads predate this guard.
 
 ## Source and lineage
 
