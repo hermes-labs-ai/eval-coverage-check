@@ -10,7 +10,7 @@ Open the browser comparison above and choose **Try two runs with matching totals
 
 **Teaching evaluation?** Use the same example as a [short class exercise](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/classroom/README.md) with a slide, timings and expected answers.
 
-**Same answers, three points higher.** [Replay 540 archived IFEval answers](#why-did-the-same-answers-score-three-points-higher) and see how 64 missing grades changed the score.
+**Could missing scores change the winner?** [Compare two runs using five counts](https://hermes-labs-ai-eval-coverage-check.static.hf.space/decision.html) or [replay 540 archived IFEval answers](#why-did-the-same-answers-score-three-points-higher). The calculator works in your browser without logs or case IDs.
 
 **Using Pydantic Evals?** [Catch four changed results at 50%](#can-all-four-checks-change-at-50) or [find a required check missing from 80 passes](#did-the-required-assertion-run).
 
@@ -143,11 +143,13 @@ uv run --no-project examples/ifeval_replay.py
 
 [JiahaoTanXX documented the missing grades in EvalScope #2390](https://github.com/modelscope/evalscope/pull/2390). We reproduced the cold and restored conditions with the released scoring adapter and used Eval Coverage Check to pair results by prompt ID. The plan includes the 540 exact prompt matches between [Google’s questions and archived answers](https://github.com/google-research/google-research/tree/26d8ccdab6fec61b5c83ad6327ea8bda9e580288/instruction_following_eval/data). Prompt 2785 differs between files and was excluded before scoring.
 
-If you can’t recover missing grades, [bound the possible result](#can-a-partial-score-beat-a-complete-run) before choosing a winner.
+**How many of those 64 grades would change the comparison?** In the [calculator](https://hermes-labs-ai-eval-coverage-check.static.hf.space/decision.html), enter 540 planned cases. Use the complete run as the reference (540 scored, 416 passed) and the partial run as the candidate (476 scored, 381 passed). The candidate could finish 35 passes behind or 29 ahead. A win requires at least 36 additional passes. The 35 recovered passes give an exact tie at 416 out of 540.
 
 ## Can a partial score beat a complete run?
 
 A candidate passes 16 of 17 graded trials (94.1%). The baseline passes 18 of 20 (90%). Both had the same 20 planned trials. The candidate has three grader errors after retries.
+
+[Try this example in the calculator](https://hermes-labs-ai-eval-coverage-check.static.hf.space/decision.html). Change **Scored after** from 17 to 18 and leave **Passed after** at 16. That records one more failure. The best possible change falls from +1 to 0.
 
 **One more confirmed failure rules out a win.** The candidate can finish anywhere from 16/20 to 19/20. Even if the two remaining trials pass after that failure, the best result is a tie.
 
@@ -419,7 +421,9 @@ A refund assistant appears to improve from 25% to 50% in both synthetic comparis
 | Gain | Before | 0 | 0 | 1 | 0 | – | – | 1/4 | 0/2 |
 | Gain | After | 1 | 0 | – | – | 1 | 0 | 2/4 | 1/2 |
 
-[Replay both controls](examples/paired_controls.py) from a source checkout with Python 3.12 and uv.
+Select **Gaps in both runs** in the [calculator](https://hermes-labs-ai-eval-coverage-check.static.hf.space/decision.html). Both comparisons could finish anywhere from one fewer pass to three more passes across all six cases. Use the table above to see what changed on the shared cases. The aggregate counts alone cannot tell you.
+
+[Replay both controls](https://github.com/hermes-labs-ai/eval-coverage-check/blob/8996c57a6b8b2472dcbc52d5cd2ba0121ff2d5a3/examples/paired_controls.py) from a source checkout with Python 3.12 and uv.
 
 ```sh
 uv run --no-project examples/paired_controls.py
