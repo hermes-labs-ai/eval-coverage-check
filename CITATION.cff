@@ -4,7 +4,7 @@ type: software
 title: "Eval Coverage Check"
 authors:
   - name: "Hermes Labs"
-version: "0.4.1"
+version: "0.4.2"
 repository-code: "https://github.com/hermes-labs-ai/eval-coverage-check"
 url: "https://hermes-labs-ai.github.io/eval-coverage-check/"
 license: MIT
