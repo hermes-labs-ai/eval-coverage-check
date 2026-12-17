@@ -1,5 +1,5 @@
 /** Eval Coverage Check: deterministic accounting, not an evaluation of correctness. */
-export const VERSION = "0.4.1";
+export const VERSION = "0.4.2.dev1";
 export const MAX_BYTES = 2 * 1024 * 1024;
 export const MAX_CASES = 10000;
 const OUTCOMES = ["pass", "fail", "scored", "unscored", "no_scorer_result"];

@@ -193,6 +193,10 @@ The replay runs lm-eval 0.4.13 twice with `--log_samples`, a synthetic JSON task
 
 Use the exact scorer key from the log. Choose one attempt per file.
 
+**After rescoring, check the names.** In a six-case mock run with Inspect AI 0.3.297, a retry scored only the last case. Appending the same scorer put the new grades under `match` on five cases and `match1` on the last. Counting `match` alone would mix two passes and look complete. See the upstream reports on [retry coverage](https://github.com/UKGovernmentBEIS/inspect_ai/issues/7375) and [score naming](https://github.com/UKGovernmentBEIS/inspect_ai/issues/5863).
+
+When a declared score name repeats, the source checker rejects that name and its possible numbered variants (exit 2, no receipt). It cannot tell which pass produced each grade. Keep the original log. Use distinct score names or score a separate copy with a single scorer. Check each result against the original roster. The published 0.4.1 package predates this check. To use it now, download the [offline source bundle](https://github.com/hermes-labs-ai/eval-coverage-check/raw/main/browser/eval-coverage-check.zip) or run `python -m pip install '.[inspect]'` from this checkout in a fresh environment. Look for `0.4.2.dev1` in a successful receipt.
+
 ```sh
 eval-coverage-check inspect before.eval planned.json match
 eval-coverage-check pair before.eval after.eval planned.json match

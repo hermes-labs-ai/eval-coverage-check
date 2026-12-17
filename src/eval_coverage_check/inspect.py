@@ -137,6 +137,16 @@ def inspect_log(data: bytes, planned: list, scorer: str, *, native=False) -> dic
             name, str
         ):
             raise InputError("Invalid Inspect scorer declaration.")
+        # With repeated declarations, Inspect can allocate a suffix per
+        # sample. A single key may then combine different scoring passes.
+        if name in known and scorer.startswith(name):
+            suffix = scorer[len(name):]
+            if not suffix or (
+                suffix.isascii() and suffix.isdigit() and suffix[0] != "0"
+            ):
+                raise InputError(
+                    "Repeated Inspect scorer name. Use a log with distinct score names."
+                )
         known.add(name)
 
     records = []
