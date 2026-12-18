@@ -8,6 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Eval Coverage Check — Hermes Labs</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="modulepreload" href="./review.mjs">
+  <link rel="modulepreload" href="./pair.mjs">
+  <link rel="modulepreload" href="./coverage.mjs">
+  <link rel="modulepreload" href="./inspect-json.mjs">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
@@ -17,7 +21,7 @@
       <p class="eyebrow">Evaluation coverage / 01</p>
       <h1 id="title">A score is only part <br>of the record.</h1>
       <p class="lede">Account for every case you planned to evaluate. Keep missing records, missing scores, unscored results and errors visible beside the result.</p>
-      <div class="intro-actions"><button id="example" class="primary" type="button">Try the five-case example <span aria-hidden="true">→</span></button><button id="compare" class="secondary" type="button">Try two runs with matching totals</button><a href="#your-run">Check your own run ↓</a><a href="https://github.com/hermes-labs-ai/eval-coverage-check#install">Python and CI →</a></div>
+      <div class="intro-actions"><button id="example" disabled class="primary" type="button">Try the five-case example <span aria-hidden="true">→</span></button><button id="compare" disabled class="secondary" type="button">Try two runs with matching totals</button><a href="#your-run">Check your own run ↓</a><a href="https://github.com/hermes-labs-ai/eval-coverage-check#install">Python and CI →</a></div>
       <p class="quiet">Deterministic accounting. No model calls. This check does not assess whether the answers or scores are correct.</p>
     </section>
     <section id="pair-editor" class="input-section" aria-labelledby="replay-title" hidden>
