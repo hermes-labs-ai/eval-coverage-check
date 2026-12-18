@@ -23,20 +23,22 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(json.loads(run.stdout), expected)
         self.assertFalse(run.stderr)
 
-    def test_examples_wait_for_module_startup(self):
+    def test_visible_controls_wait_for_module_startup(self):
         from html.parser import HTMLParser
 
         disabled = set()
 
-        class Buttons(HTMLParser):
+        class Controls(HTMLParser):
             def handle_starttag(self, tag, attrs):
                 attrs = dict(attrs)
-                if tag == "button" and "disabled" in attrs:
+                if tag in ("button", "input") and "disabled" in attrs:
                     disabled.add(attrs.get("id"))
 
-        buttons = Buttons()
-        buttons.feed((ROOT / "browser/index.html").read_text(encoding="utf-8"))
-        self.assertEqual({"example", "compare"} - disabled, set())
+        controls = Controls()
+        controls.feed((ROOT / "browser/index.html").read_text(encoding="utf-8"))
+        for name in ("example", "compare", "paired", "log-file", "after-file",
+                     "roster-file", "scorer", "check", "clear"):
+            self.assertIn(name, disabled)
 
     def test_bundle_matches_browser(self):
         from zipfile import ZipFile
