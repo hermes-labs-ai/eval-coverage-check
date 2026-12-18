@@ -184,7 +184,7 @@ Use your own paths and scorer key.
 
 ## Go further
 
-Section 2 of the [Precise Records notebook](https://github.com/hermes-labs-ai/research-replay-labs/blob/main/notebooks/telemetry.ipynb), “Reconcile the export with the plan,” asks what pass rates are possible when one planned result is missing. It uses the Python standard library and runs offline in Jupyter. It accompanies [*Precise Records, Unstable Meanings*](https://hermes-labs.ai/research/precise-records-unstable-meanings) (Bosch, 2026), a preprint that has not been peer reviewed. The paper audits what one agent deployment's logs could and couldn't support.
+Section 2 of the [Precise Records notebook](https://github.com/hermes-labs-ai/research-playground/blob/main/notebooks/telemetry.ipynb), “Reconcile the export with the plan,” asks what pass rates are possible when one planned result is missing. It uses the Python standard library and runs offline in Jupyter. It accompanies [*Precise Records, Unstable Meanings*](https://hermes-labs.ai/research/precise-records-unstable-meanings) (Bosch, 2026), a preprint that has not been peer reviewed. The paper audits what one agent deployment's logs could and couldn't support.
 
 ## Who made this
 
