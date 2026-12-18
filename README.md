@@ -240,9 +240,15 @@ File functions return `summary` and roster-ordered `details`. Keep details priva
 
 ## CI
 
-Use the [Eval Coverage Check Action](https://github.com/marketplace/actions/eval-coverage-check) (`hermes-labs-ai/eval-coverage-check-action@v0.3.0`) on Linux or macOS runners. Give it a full Inspect AI JSON export, an independently planned roster, and the exact scorer key.
+Use the [Eval Coverage Check Action](https://github.com/marketplace/actions/eval-coverage-check) on Linux or macOS. Supply a full Inspect AI JSON export, an independently planned roster and the exact scorer key. To upgrade an existing workflow, keep the inputs and replace the action line.
 
-To give a reviewer a runnable example without sharing your log, use the [action with job summaries](https://github.com/hermes-labs-ai/eval-coverage-check-action/tree/718ff60ce8e392c64dfe45cf3258451811e42604) pinned in the [classroom workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/.github/workflows/classroom.yml). [Try a generated report](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/classroom#try-the-same-gap-in-github-actions) from a run with a wrong answer, a crash and a missing record. Version 0.3.0 adds an editable browser link to the job summary.
+```yaml
+- uses: hermes-labs-ai/eval-coverage-check-action@c9e87afa4972c92a11d33785256651be4cdbdfcc # v0.3.1
+```
+
+After rescoring, the same key can refer to different scoring passes across samples. [Version 0.3.1](https://github.com/hermes-labs-ai/eval-coverage-check-action/releases/tag/v0.3.1) rejects an ambiguous key before writing a receipt. Keep the original log and use distinct score names or score a separate copy once.
+
+[Try the classroom report](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/classroom#try-the-same-gap-in-github-actions) for a wrong answer, a crash and a missing record. The [workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/.github/workflows/classroom.yml) produces a browser link that lets a reviewer replay the counts without the log. Check whether you can share the counts first.
 
 Keep the evaluation's quality check. Add [this GitHub Actions workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/coverage.yml) for coverage, or run the same command on a trusted local runner.
 

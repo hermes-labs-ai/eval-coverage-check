@@ -160,7 +160,7 @@ jobs:
   replay:
     runs-on: ubuntu-latest
     steps:
-      - uses: hermes-labs-ai/eval-coverage-check-action/replay@718ff60ce8e392c64dfe45cf3258451811e42604
+      - uses: hermes-labs-ai/eval-coverage-check-action/replay@c9e87afa4972c92a11d33785256651be4cdbdfcc
         with:
           counts: '{"fail": 1, "error_without_score": 1, "missing_record": 1}'
 ```
@@ -171,7 +171,7 @@ For real data, grant `contents: read`, add a checkout step and replace the repla
 Use your own paths and scorer key.
 
 ```yaml
-- uses: hermes-labs-ai/eval-coverage-check-action@718ff60ce8e392c64dfe45cf3258451811e42604
+- uses: hermes-labs-ai/eval-coverage-check-action@c9e87afa4972c92a11d33785256651be4cdbdfcc
   with:
     log: evals/run.json
     roster: evals/planned.json
@@ -180,7 +180,7 @@ Use your own paths and scorer key.
 
 </details>
 
-[Check your own Inspect export with Eval Coverage Check](https://github.com/hermes-labs-ai/eval-coverage-check-action/tree/718ff60ce8e392c64dfe45cf3258451811e42604#eval-coverage-check-action) · [Try the local browser checker](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#your-run)
+[Check your own Inspect export with Eval Coverage Check](https://github.com/hermes-labs-ai/eval-coverage-check-action/tree/c9e87afa4972c92a11d33785256651be4cdbdfcc#eval-coverage-check-action) · [Try the local browser checker](https://hermes-labs.ai/research/examples/eval-coverage-check/index.html#your-run)
 
 ## Go further
 
