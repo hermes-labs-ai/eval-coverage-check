@@ -66,19 +66,19 @@
       <pre tabindex="0" aria-label="Code example"><code>inspect log dump run.eval &gt; run.json</code></pre>
       <p class="quiet">Use a local log path. Keep your roster fixed before the run; do not generate it from the results you want to check.</p>
       <form id="check-form">
-        <label class="toggle"><input type="checkbox" id="paired" aria-controls="after-field"> Compare two runs</label>
-        <div class="fields"><label><span id="log-label">Full native JSON dump</span> <input id="log-file" type="file" accept=".json,application/json" required><span>20 MiB maximum. Header-only exports are rejected.</span></label>
+        <label class="toggle"><input type="checkbox" id="paired" disabled aria-controls="after-field"> Compare two runs</label>
+        <div class="fields"><label><span id="log-label">Full native JSON dump</span> <input id="log-file" disabled type="file" accept=".json,application/json" required><span>20 MiB maximum. Header-only exports are rejected.</span></label>
           <label id="after-field" hidden>After · Full native JSON dump <input id="after-file" type="file" accept=".json,application/json" disabled required><span>20 MiB maximum. Use the same task, roster and scorer.</span></label>
-          <label>Planned roster JSON <input id="roster-file" type="file" accept=".json,application/json" required><span>2 MiB maximum, 1–10,000 unique cases.</span></label>
-          <label class="scorer">Exact scorer key <input id="scorer" type="text" maxlength="200" placeholder="compare_answer" required autocomplete="off" spellcheck="false"></label></div>
-        <button class="primary" id="check" type="submit"><span id="action">Check coverage</span> <span aria-hidden="true">→</span></button>
+          <label>Planned roster JSON <input id="roster-file" disabled type="file" accept=".json,application/json" required><span>2 MiB maximum, 1–10,000 unique cases.</span></label>
+          <label class="scorer">Exact scorer key <input id="scorer" disabled type="text" maxlength="200" placeholder="compare_answer" required autocomplete="off" spellcheck="false"></label></div>
+        <button class="primary" id="check" disabled type="submit"><span id="action">Check coverage</span> <span aria-hidden="true">→</span></button>
       </form>
       <p id="input-error" class="error" role="alert" hidden></p>
       <details><summary>Roster format and limits</summary><pre tabindex="0" aria-label="Code example"><code>[
   { "id": "case-a", "epoch": 1 },
   { "id": "case-b", "epoch": 1 }
 ]</code></pre><p>IDs match exactly: integer <code>1</code> and string <code>"1"</code> are distinct. Each epoch needs its own planned pair. Supply a full native log for each run. You choose the attempts to compare. Only error-free C and I scores on both sides qualify for comparison. Other Inspect versions, JSONL, Promptfoo exports and raw <code>.eval</code> uploads are not supported here.</p></details>
-      <div class="privacy"><strong>Your selected files stay in this browser.</strong><p>This page has no analytics, upload endpoint, third-party scripts, local storage or model connection. It sends no file contents over the network. Refresh or use Clear to remove selected data from the page.</p><button id="clear" type="button" class="text-button">Clear selected files and results</button></div>
+      <div class="privacy"><strong>Your selected files stay in this browser.</strong><p>This page has no analytics, upload endpoint, third-party scripts, local storage or model connection. It sends no file contents over the network. Refresh or use Clear to remove selected data from the page.</p><button id="clear" disabled type="button" class="text-button">Clear selected files and results</button></div>
     </section>
     <section class="next" aria-labelledby="next-title"><div><p class="eyebrow">Make it repeatable</p><h2 id="next-title">Use the same check in CI.</h2><p>The downloadable source uses the same accounting core as this page. Exit <code>0</code> means complete score evidence, <code>1</code> means incomplete or held, and <code>2</code> means invalid input. A complete check can still contain failed evaluations.</p><pre tabindex="0" aria-label="Code example"><code>set -o pipefail
 inspect log dump run.eval | \

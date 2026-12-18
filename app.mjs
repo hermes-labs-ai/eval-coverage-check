@@ -138,7 +138,6 @@ function updateMode() {
 }
 $("check-form").addEventListener("input", resetResults);
 $("paired").addEventListener("change", updateMode);
-updateMode();
 
 async function compare(before, after, roster, scorer) {
   const result = compareNativeTexts(before.text, after.text, roster.text, scorer);
@@ -171,9 +170,6 @@ $("compare").addEventListener("click", () => run(true, () => {
   const input = text => ({ text, bytes: new TextEncoder().encode(text) });
   return compare(input(beforeText), input(afterText), input(rosterText), scorer);
 }));
-// The controls can be visible while the browser is still fetching imports.
-$("example").disabled = false;
-$("compare").disabled = false;
 $("check-form").addEventListener("submit", event => {
   event.preventDefault();
   run(false, async () => {
@@ -257,3 +253,10 @@ replay.addEventListener("submit", event => {
 });
 window.addEventListener("hashchange", loadReplay);
 loadReplay();
+
+// The page can paint before the module graph loads. Bind the handlers first.
+// Only updateMode decides whether the second file input is available.
+for (const id of ["example", "compare", "paired", "log-file", "roster-file", "scorer", "check", "clear"]) {
+  $(id).disabled = false;
+}
+updateMode();
