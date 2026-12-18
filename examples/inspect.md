@@ -66,6 +66,27 @@ Expect exit **1** and `status=incomplete`. Inspect completed both samples. Rubri
 
 In a real run, freeze the intended IDs and epochs independently of the logs and keep the scorer settings comparable. Select the exact key in the sample’s `scores` mapping. Rubric is optional. Its detailed assessment and evidence coverage remain in the local score metadata.
 
+### How many cases kept a score?
+
+Both runs scored one of two cases. Did they score the same case?
+
+```sh
+python examples/coverage_note.py demo/before.eval demo/after.eval demo/planned.json hermes_rubric_scorer
+```
+
+| Coverage | Cases |
+| --- | ---: |
+| Scored in both runs | 0 |
+| Scored before only | 1 |
+| Scored after only | 1 |
+| Scored in neither | 0 |
+
+**No case has two grades to compare.** Exit **1** is expected. The two 8s came from different cases. Check the grader error on each red answer locally. Fix the grading failure and rescore the saved answers against the original plan before comparing grades.
+
+The [local script](coverage_note.py) prints a Markdown note with counts and a next step. It counts a zero or an incorrect answer as scored and excludes samples with errors. A held comparison suppresses the breakdown. Review the counts before sharing, especially for small groups. Keep IDs, prompts and logs private.
+
+If a release depends on this gap, [request a written quote for a paid coverage review](https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief). Include the runner version, the counts you can share and the decision you need to make.
+
 ## Inspect individual cases in the browser
 
 ```sh
