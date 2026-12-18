@@ -171,6 +171,9 @@ $("compare").addEventListener("click", () => run(true, () => {
   const input = text => ({ text, bytes: new TextEncoder().encode(text) });
   return compare(input(beforeText), input(afterText), input(rosterText), scorer);
 }));
+// The controls can be visible while the browser is still fetching imports.
+$("example").disabled = false;
+$("compare").disabled = false;
 $("check-form").addEventListener("submit", event => {
   event.preventDefault();
   run(false, async () => {
