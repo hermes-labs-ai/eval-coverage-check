@@ -21,7 +21,7 @@ jobs:
       - name: Verify the classroom link against the six-case comparison
         run: node --test examples/classroom/replay.test.mjs
       - id: check
-        uses: hermes-labs-ai/eval-coverage-check-action@718ff60ce8e392c64dfe45cf3258451811e42604
+        uses: hermes-labs-ai/eval-coverage-check-action@c9e87afa4972c92a11d33785256651be4cdbdfcc
         continue-on-error: true
         with:
           log: examples/classroom/run.json
@@ -56,7 +56,7 @@ jobs:
     permissions: {}
     steps:
       - id: replay
-        uses: hermes-labs-ai/eval-coverage-check-action/replay@718ff60ce8e392c64dfe45cf3258451811e42604
+        uses: hermes-labs-ai/eval-coverage-check-action/replay@c9e87afa4972c92a11d33785256651be4cdbdfcc
         continue-on-error: true
         with:
           counts: ${{ needs.classroom.outputs.counts }}
@@ -80,8 +80,8 @@ jobs:
           grep -F 'Synthetic replay · incomplete' "$REPORT"
           grep -F '1 of 3 planned cases scored without error' "$REPORT"
           grep -F "counts: '$COUNTS'" "$REPORT"
-          grep -F 'uses: hermes-labs-ai/eval-coverage-check-action/replay@718ff60ce8e392c64dfe45cf3258451811e42604' "$REPORT"
+          grep -F 'uses: hermes-labs-ai/eval-coverage-check-action/replay@c9e87afa4972c92a11d33785256651be4cdbdfcc' "$REPORT"
       - name: Score all three answers as incorrect and verify coverage succeeds
-        uses: hermes-labs-ai/eval-coverage-check-action/replay@718ff60ce8e392c64dfe45cf3258451811e42604
+        uses: hermes-labs-ai/eval-coverage-check-action/replay@c9e87afa4972c92a11d33785256651be4cdbdfcc
         with:
           counts: '{"fail": 3}'
