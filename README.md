@@ -14,6 +14,8 @@ Open the browser comparison above and choose **Try two runs with matching totals
 
 **Using Pydantic Evals?** [Catch four changed results at 50%](#can-all-four-checks-change-at-50) or [find a required check missing from 80 passes](#did-the-required-assertion-run).
 
+**Using METR Hawk?** [Find the missing case in a 51-row sample list](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/hawk_roster). Compare IDs and epochs before interpreting scores.
+
 **Using Phoenix?** [See why a 1/1 retry leaves a four-ticket review open](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/phoenix_retry).
 
 ## Install
