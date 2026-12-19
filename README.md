@@ -141,6 +141,8 @@ python3 -m http.server 8765 --bind 127.0.0.1
 node --test coverage.test.mjs pair.test.mjs
 ```
 
+To check replay navigation at phone width, select **Try two runs with matching totals** and download the review note. Append the link’s `#pair=…` fragment to the local URL above. Run the synthetic comparison, return to the top and choose **Check your own run**. The replay and result should close, leaving the start of the file form in view. Use Back to return to the shared counts.
+
 The browser and native CLI use `inspect-json.mjs` and `coverage.mjs`. Native integration verification must export an actual log with each supported Inspect CLI and use an independently frozen roster; the unit tests' native-shaped inputs are synthetic schema fixtures, not a claim of outside use. `make-native-fixture.py` generates designed mock-model logs for this local replay and requires Inspect AI 0.3.295 or 0.3.297.
 
 ## Repeated scorer names
