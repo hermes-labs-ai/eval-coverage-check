@@ -211,9 +211,14 @@ $("review").addEventListener("click", () => {
 const replay = $("replay-form");
 function loadReplay() {
   const active = location.hash.startsWith("#pair=");
-  if (active || !$("pair-editor").hidden) resetResults();
+  const wasEditing = !$("pair-editor").hidden;
+  if (active || wasEditing) resetResults();
   $("pair-editor").hidden = !active;
-  if (!active) return;
+  if (!active) {
+    // The native anchor jump targets the old layout, before the replay and results collapse.
+    if (wasEditing && location.hash === "#your-run") $("your-run").scrollIntoView({ block: "start" });
+    return;
+  }
   const raw = location.hash.slice(6);
   let counts;
   try {
