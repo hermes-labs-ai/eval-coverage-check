@@ -1,22 +1,16 @@
 # Eval Coverage Check
 
-**Know what your evaluation actually measured.** Two runs can both report 50% accuracy while every answer changes. A run can also score every answer it received and quietly miss half the plan.
+**Two evaluations report the same accuracy. Which cases actually changed?**
 
-[Compare two runs in your browser](https://hermes-labs-ai.github.io/eval-coverage-check/#compare) · [Native Inspect walkthrough](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md) · [Filter regressions in pandas](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md#filter-regressions-in-a-dataframe) · [Download the offline browser and Node CLI](https://github.com/hermes-labs-ai/eval-coverage-check/raw/main/browser/eval-coverage-check.zip)
+Built by [Hermes Labs](https://hermes-labs.ai).
 
-Open the browser comparison above and choose **Try two runs with matching totals**. The designed example shows 4 of 6 cases comparable, with one improvement and one regression. Inspect AI merged an [Analysis entry](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341) for Eval Coverage Check.
+[Compare two runs in your browser](https://hermes-labs-ai.github.io/eval-coverage-check/#compare)
 
-**Reviewing a change?** [Replay a regression and an improvement that cancel out](https://hermes-labs-ai.github.io/eval-coverage-check/#pair=%7B%22ci%22%3A1%2C%22ic%22%3A1%7D) with synthetic data. Select **Run synthetic comparison**, change one count and run it again. [Make a review note from your own run](#give-a-reviewer-a-runnable-example).
+Choose **Try two runs with matching totals**. Four of six cases are comparable. One improved and one regressed. One case has a missing record and another lacks two usable scores.
 
-**Teaching evaluation?** Use the same example as a [short class exercise](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/classroom/README.md) with a slide, timings and expected answers.
+Choose **Try the five-case example**. Of five planned cases, four have records. Only one has a score and no error.
 
-**Could missing scores change the winner?** [Compare two runs using five counts](https://hermes-labs-ai-eval-coverage-check.static.hf.space/decision.html) or [replay 540 archived IFEval answers](#why-did-the-same-answers-score-three-points-higher). The calculator works in your browser without logs or case IDs.
-
-**Using Pydantic Evals?** [Catch four changed results at 50%](#can-all-four-checks-change-at-50) or [find a required check missing from 80 passes](#did-the-required-assertion-run).
-
-**Using METR Hawk?** [Find the missing case in a 51-row sample list](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/hawk_roster). Compare IDs and epochs before interpreting scores.
-
-**Using Phoenix?** [See why a 1/1 retry leaves a four-ticket review open](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/phoenix_retry).
+[Compare your own runs](#catch-a-regression-even-when-accuracy-stays-flat) · [Check a single run](#check-an-inspect-run)
 
 ## Install
 
@@ -42,6 +36,8 @@ python -m pip install 'eval-coverage-check[inspect]==0.4.2'
 
 Try this in an empty directory with any installation above.
 
+**Expected: exit 1** because only one of two planned cases has a score, even though the source run reports success.
+
 ```sh
 cat > run.json <<'JSON'
 {
@@ -54,7 +50,7 @@ JSON
 eval-coverage-check audit run.json
 ```
 
-The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/run.json) deliberately uses two different identifiers, integer `1` and string `"1"`. Only the integer has a score. The command exits **1**. Here are the key fields from the [exact tested receipt](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/receipt.json).
+The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/run.json) deliberately uses two different identifiers, integer `1` and string `"1"`. Only the integer has a score. Here are the key fields from the [exact tested receipt](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/receipt.json).
 
 ```json
 {
@@ -68,6 +64,22 @@ The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/exam
   "score_with_error_cases": 0
 }
 ```
+
+[Native Inspect walkthrough](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md) · [Filter regressions in pandas](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md#filter-regressions-in-a-dataframe) · [Download the offline browser and Node CLI](https://github.com/hermes-labs-ai/eval-coverage-check/raw/main/browser/eval-coverage-check.zip)
+
+Inspect AI merged an [Analysis entry](https://github.com/UKGovernmentBEIS/inspect_ai/pull/7341) for Eval Coverage Check.
+
+**Reviewing a change?** [Replay a regression and an improvement that cancel out](https://hermes-labs-ai.github.io/eval-coverage-check/#pair=%7B%22ci%22%3A1%2C%22ic%22%3A1%7D) with synthetic data. Select **Run synthetic comparison**, change one count and run it again. [Make a review note from your own run](#give-a-reviewer-a-runnable-example).
+
+**Teaching evaluation?** Use the same example as a [short class exercise](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/classroom/README.md) with a slide, timings and expected answers.
+
+**Could missing scores change the winner?** [Compare two runs using five counts](https://hermes-labs-ai-eval-coverage-check.static.hf.space/decision.html) or [replay 540 archived IFEval answers](#why-did-the-same-answers-score-three-points-higher). The calculator works in your browser without logs or case IDs.
+
+**Using Pydantic Evals?** [Catch four changed results at 50%](#can-all-four-checks-change-at-50) or [find a required check missing from 80 passes](#did-the-required-assertion-run).
+
+**Using METR Hawk?** [Find the missing case in a 51-row sample list](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/hawk_roster). Compare IDs and epochs before interpreting scores.
+
+**Using Phoenix?** [See why a 1/1 retry leaves a four-ticket review open](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/phoenix_retry).
 
 ## Can your cases tell two releases apart?
 
