@@ -4,13 +4,13 @@
 
 Built by [Hermes Labs](https://hermes-labs.ai).
 
-[Compare two runs in your browser](https://hermes-labs-ai.github.io/eval-coverage-check/#compare)
+[Compare two synthetic runs in your browser](https://hermes-labs-ai.github.io/eval-coverage-check/#compare)
 
-Choose **Try two runs with matching totals**. Four of six cases are comparable. One improved and one regressed. One case has a missing record and another lacks two usable scores.
+Choose **Try two runs with matching totals**. Four of six cases are comparable. One improved and one regressed. One case is missing from both runs. Both runs scored another case 0.5. The checker withholds that pair because it compares only correct (C) and incorrect (I) labels.
 
 Choose **Try the five-case example**. Of five planned cases, four have records. Only one has a score and no error.
 
-[Compare your own runs](#catch-a-regression-even-when-accuracy-stays-flat) · [Check a single run](#check-an-inspect-run)
+[Check or compare your own Inspect runs](#check-an-inspect-run) · [Catch regressions in CI](#catch-a-regression-even-when-accuracy-stays-flat)
 
 ## Install
 
