@@ -186,6 +186,8 @@ Use your own paths and scorer key.
 
 Section 2 of the [Precise Records notebook](https://github.com/hermes-labs-ai/research-playground/blob/main/notebooks/telemetry.ipynb), “Reconcile the export with the plan,” asks what pass rates are possible when one planned result is missing. It uses the Python standard library and runs offline in Jupyter. It accompanies [*Precise Records, Unstable Meanings*](https://hermes-labs.ai/research/precise-records-unstable-meanings) (Bosch, 2026), a preprint that has not been peer reviewed. The paper audits what one agent deployment's logs could and couldn't support.
 
+**One group collected 40 responses and another collected 36. How could both have scores for 18 of 20 pairs?** Each pair needs two valid responses. Ask students to sketch or describe the two remaining pairs for each group. Label each response valid, invalid or missing. Compare their answers with the [40-response example](../paired-coverage/README.md#trace-the-three-failures) and the [36-response test](../paired-coverage/README.md#check-the-denominator).
+
 ## Who made this
 
 Hermes Labs wrote this exercise, the checker, the notebook and the paper. The comparison page also links to our paid evaluation service. The exercise doesn't use it. You can adapt and share this guide and the checker under the [MIT license](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/LICENSE). The notebook and paper are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
