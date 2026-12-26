@@ -1,6 +1,26 @@
 # How can 40 responses leave two pairs unscored?
 
-Two synthetic runs each contain all 40 planned responses. In one run, three responses fail the schema check. Those failures affect **two** of the 20 planned pairs, so only **18/20** pairs can be scored.
+[Replay both synthetic runs](#run-the-example). Each returned **40/40 responses**. The intact run scored **20/20 pairs**. The mixed run scored **18/20** because two of its three invalid responses belong to the same pair.
+
+## Trace the three failures
+
+To score a pair, both conditions (A and B) must return an object with just one field, `score`, an integer from 0 to 10.
+
+| Mixed run | A | B |
+| --- | --- | --- |
+| [p2, epoch 3](mixed.jsonl#L15-L16) | Empty `{}` | Text `"7"` |
+| [p4, epoch 1](mixed.jsonl#L31-L32) | Integer `4` | Boolean `true` |
+
+**Which single response could you restore from the intact run to reach 19/20 pairs?**
+
+<details>
+<summary>Check your answer</summary>
+
+**p4, epoch 1, B.** Its [original score was `5`](intact.jsonl#L32). A already has a valid score. Restoring either response for p2 alone leaves the other one invalid, so coverage stays at 18/20.
+
+</details>
+
+The replay checks whether each pair can be scored. It makes no judgment about which condition performed better.
 
 ## Run the example
 
@@ -33,21 +53,10 @@ mixed: 40/40 responses present
 
 Run `python -B replay.py --json` for the four aggregate receipts. The replay exits 0 when all four audits run successfully. The individual CLI exits describe coverage for each scorer.
 
-## Trace the three failures
-
-[The plan](plan.json) lists four case IDs across five epochs. Each ID and epoch defines one pair. The replay builds both the 20-pair plan and the 40-response plan before reading [intact](intact.jsonl) or [mixed](mixed.jsonl).
-
-The synthetic schema accepts an object with exactly one field, `score`, whose value is an integer from 0 to 10. A pair can be scored only when both condition A and condition B pass.
-
-| Pair | Condition A | Condition B | Result |
-| --- | --- | --- | --- |
-| p2, epoch 3 | Missing score | Text `"7"` | Unscored |
-| p4, epoch 1 | Integer `4` | Boolean `true` | Unscored |
-
-The two failures for p2 affect the same pair. All other epochs for p2 and p4 still have valid responses. The replay checks whether a pair can be scored and never calculates a performance difference.
-
 The schema scorer returns a verdict for every response, including the three failures. Its coverage is complete, so the CLI exits 0. The paired scorer records two explicit unscored outcomes, so the CLI exits 1.
 
 ## Check the denominator
+
+[The plan](plan.json) lists four case IDs across five epochs. Each ID and epoch defines one pair. The replay builds both the 20-pair plan and the 40-response plan before reading [intact](intact.jsonl) or [mixed](mixed.jsonl).
 
 [The regression test](test_replay.py) removes both conditions for those same two pairs from the intact fixture. The remaining 36 responses all pass. The checker must still report **18/20 scored**, with two missing pair records and zero explicitly unscored pairs. If the replay shrinks the plan to the observed pairs, the test fails.

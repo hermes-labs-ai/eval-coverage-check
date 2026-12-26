@@ -87,6 +87,8 @@ The [local script](coverage_note.py) prints a Markdown note with counts and a ne
 
 If a release depends on this gap, [request a written quote for a paid coverage review](https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief). Include the runner version, the counts you can share and the decision you need to make.
 
+For a separate exercise with synthetic JSON responses, [find the one response that would restore a pair after three schema failures](paired-coverage/README.md#how-can-40-responses-leave-two-pairs-unscored).
+
 ## Inspect individual cases in the browser
 
 ```sh

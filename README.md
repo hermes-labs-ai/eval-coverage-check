@@ -125,6 +125,8 @@ exit codes, including 1 for the missing-case example.
 
 A successful run can leave an incomplete receipt. Start with the counts in the receipt, then inspect the corresponding records locally.
 
+[See why 40 responses left two pairs unscored](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/paired-coverage/README.md#how-can-40-responses-leave-two-pairs-unscored). The pair audit reports `states.explicit_unscored=2` even though every response arrived.
+
 | Signal | First check |
 | --- | --- |
 | `states.missing_record` | Compare the saved plan with the exported IDs and epochs. Preserve the difference between `1` and `"1"`. |
