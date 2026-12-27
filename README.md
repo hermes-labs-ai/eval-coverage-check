@@ -104,6 +104,7 @@ Run one of these commands with your own files. Omit the option for the usual JSO
 
 ```sh
 eval-coverage-check audit --markdown run.json
+# Use full Inspect AI 0.3.295 or 0.3.297 logs (format 2) for inspect and pair.
 eval-coverage-check inspect --markdown inspect-log.json planned.json match
 eval-coverage-check pair --markdown --fail-on-regression before.json after.json planned.json match
 ```
@@ -201,6 +202,8 @@ The replay runs lm-eval 0.4.13 twice with `--log_samples`, a synthetic JSON task
 
 ## Check an Inspect run
 
+**Which samples got scores?** First check `eval.packages.inspect_ai` in the log. Eval Coverage Check 0.4.2 reads log format 2 from Inspect AI **0.3.295 or 0.3.297** only. A log from 0.3.298 exits with code 2. Exporting it to JSON or changing the installed reader does not change which version produced it. Keep the original log intact.
+
 **Before evaluating**, save the intended IDs and epochs to `planned.json` from the task definition. Keep that file fixed even if the runner stops early. Building the plan from completed samples makes absent cases invisible.
 
 ```json
@@ -214,6 +217,7 @@ Use the exact scorer key from the log. Choose one attempt per file.
 Starting in 0.4.2, the checker rejects a repeated score name and its possible numbered variants (exit 2, no receipt). It cannot tell which pass produced each grade. Keep the original log. Use distinct score names or score a separate copy with a single scorer. Check each result against the original roster.
 
 ```sh
+# Inspect AI 0.3.295 or 0.3.297, log format 2. Install the Inspect extra for .eval files.
 eval-coverage-check inspect before.eval planned.json match
 eval-coverage-check pair before.eval after.eval planned.json match
 ```
@@ -236,6 +240,7 @@ The pair is **complete**. By default the comparison exits 0 despite the regressi
 With version 0.3.0, add this step to CI after exporting the two runs:
 
 ```sh
+# Both logs must use format 2 from Inspect AI 0.3.295 or 0.3.297.
 eval-coverage-check pair --fail-on-regression before.json after.json planned.json match > comparison.json
 ```
 
@@ -269,6 +274,7 @@ After rescoring, the same key can refer to different scoring passes across sampl
 Keep the evaluation's quality check. Add [this GitHub Actions workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/coverage.yml) for coverage, or run the same command on a trusted local runner.
 
 ```sh
+# Use a full format 2 log from Inspect AI 0.3.295 or 0.3.297.
 eval-coverage-check inspect run.json planned.json match > coverage.json
 ```
 
