@@ -4,6 +4,10 @@ The [frozen plan](planned.json) has three cases. The [suite](promptfooconfig.yam
 sends only two to Promptfoo's Echo provider. One catalog passes the JSON schema
 and one fails it. The failure has a grade. The third case has no result at all.
 
+For a full run from prompt checks to cited grades, try the
+[three-stage support handoff replay](workflow/README.md). It restores the
+missing case and fixes the failed handoff in separate runs.
+
 With Eval Coverage Check installed, run these commands from this directory.
 The example uses Node 24 and Promptfoo 0.127.0. The install step downloads the
 runner. The evaluation needs no model or credentials.
