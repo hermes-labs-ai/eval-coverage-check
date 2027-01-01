@@ -74,15 +74,21 @@ test("native adapter reports only the exact releases verified by replay", () => 
     log.eval.packages.inspect_ai = version;
     assert.ok(inspect().summary.adapter.startsWith(`inspect-ai/${version} `));
   }
-  for (const version of ["0.3.296", "0.3.300", "0.3.299rc1"]) {
+  for (const version of ["0.3.296", "0.3.300", "0.3.299rc1", "0.3.300.dev1"]) {
     log.eval.packages.inspect_ai = version;
     assert.throws(inspect, error => error.message.startsWith(`This log comes from Inspect AI ${version}. `)
       && error.message.includes("supports Inspect AI 0.3.295, 0.3.297, 0.3.298 or 0.3.299. ")
       && error.message.includes("eval-coverage-check/releases"));
   }
-  for (const version of ["PRIVATE", "0.3.299 ", "0.3.299\n", "0.3." + "9".repeat(99), ["0.3.299"], null, undefined]) {
+  for (const [version, base] of [["0.3.299+PRIVATE", "0.3.299"], ["0.3.300.dev1+PRIVATE", "0.3.300.dev1"], ["0.3.299+PRIVATE\r", "0.3.299"]]) {
     log.eval.packages.inspect_ai = version;
-    assert.throws(inspect, /^InputError: This log comes from an unknown Inspect AI version\. /);
+    assert.throws(inspect, error => error.message.startsWith(`This log comes from a local build of Inspect AI ${base}. `)
+      && !error.message.includes("PRIVATE"));
+  }
+  for (const version of ["PRIVATE", "0.3.299PRIVATE", "0.3.299 ", "0.3.299\n", "0.3." + "9".repeat(99), ["0.3.299"], null, undefined]) {
+    log.eval.packages.inspect_ai = version;
+    assert.throws(inspect, error => error.message.startsWith("This log comes from an unknown Inspect AI version. ")
+      && !error.message.includes("PRIVATE"));
   }
 });
 test("native NaN, absent scorer, missing record, and score+error remain separate", () => {

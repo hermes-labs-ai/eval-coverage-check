@@ -31,12 +31,20 @@ def _require_supported(log):
     )
     version = packages.get("inspect_ai")
     if version not in _VERSIONS:
-        # Echo only text shaped like a version. Anything else could be private.
+        # Show only the public version number. A local label such as
+        # 0.3.299+client can name a customer or project in CI logs.
         named = isinstance(version, str) and re.fullmatch(
-            r"[0-9]{1,9}(\.[0-9]{1,9}){1,3}[0-9A-Za-z.+]{0,20}", version
+            r"([0-9]{1,9}(?:\.[0-9]{1,9}){1,3}"
+            r"(?:(?:a|b|rc)[0-9]{1,9})?(?:\.post[0-9]{1,9})?(?:\.dev[0-9]{1,9})?)(\+[\s\S]*)?",
+            version,
+        )
+        source = (
+            f"{'a local build of ' if named[2] else ''}Inspect AI {named[1]}"
+            if named
+            else "an unknown Inspect AI version"
         )
         raise InputError(
-            f"This log comes from {'Inspect AI ' + version if named else 'an unknown Inspect AI version'}. "
+            f"This log comes from {source}. "
             f"Eval Coverage Check {VERSION} supports Inspect AI {_SUPPORTED}. "
             "Other versions are refused because a wrong count is worse than no count. "
             "Keep this log and look for a newer release at "

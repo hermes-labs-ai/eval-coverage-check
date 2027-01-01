@@ -19,9 +19,11 @@ function requireSupported(log) {
   obj(log.eval.packages, "Inspect packages");
   const version = log.eval.packages.inspect_ai;
   if (VERIFIED_VERSIONS.includes(version)) return;
-  // Echo only text shaped like a version. Anything else could be private.
-  const named = typeof version === "string" && /^[0-9]{1,9}(\.[0-9]{1,9}){1,3}[0-9A-Za-z.+]{0,20}$/.test(version);
-  fail(`This log comes from ${named ? `Inspect AI ${version}` : "an unknown Inspect AI version"}. `
+  // Show only the public version number. A local label such as
+  // 0.3.299+client can name a customer or project in CI logs.
+  const named = typeof version === "string" && /^([0-9]{1,9}(?:\.[0-9]{1,9}){1,3}(?:(?:a|b|rc)[0-9]{1,9})?(?:\.post[0-9]{1,9})?(?:\.dev[0-9]{1,9})?)(\+[\s\S]*)?$/.exec(version);
+  const source = named ? `${named[2] ? "a local build of " : ""}Inspect AI ${named[1]}` : "an unknown Inspect AI version";
+  fail(`This log comes from ${source}. `
     + `Eval Coverage Check ${VERSION} supports Inspect AI ${INSPECT_VERSIONS}. `
     + "Other versions are refused because a wrong count is worse than no count. "
     + "Keep this log and look for a newer release at "

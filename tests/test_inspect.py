@@ -124,7 +124,7 @@ class InspectDumpTests(unittest.TestCase):
                 )
 
     def test_untested_producer_is_refused_with_a_next_step(self):
-        for release in ("0.3.296", "0.3.300", "0.4.0", "0.3.299rc1", "0.3.300.dev1+g1a2b"):
+        for release in ("0.3.296", "0.3.300", "0.4.0", "0.3.299rc1", "0.3.300.dev1"):
             with self.subTest(release=release):
                 log = example()
                 log["eval"]["packages"]["inspect_ai"] = release
@@ -137,13 +137,27 @@ class InspectDumpTests(unittest.TestCase):
                 self.assertIn("run the evaluation again", message)
 
     def test_refusal_never_echoes_private_text(self):
-        for release in ("private", "0.3.299 private", "0.3.299\n", "0.3." + "9" * 99, ["0.3.299"], None):
+        unknown = "an unknown Inspect AI version"
+        for release, source in (
+            ("0.3.299+private", "a local build of Inspect AI 0.3.299"),
+            ("0.3.299+private\r", "a local build of Inspect AI 0.3.299"),
+            ("0.3.300.dev1+private", "a local build of Inspect AI 0.3.300.dev1"),
+            ("0.3.299private", unknown),
+            ("0.3.299 private", unknown),
+            ("private", unknown),
+            ("0.3.299\n", unknown),
+            ("0.3." + "9" * 99, unknown),
+            (["0.3.299"], unknown),
+            (None, unknown),
+        ):
             with self.subTest(release=release):
                 log = example()
                 log["eval"]["packages"]["inspect_ai"] = release
                 with self.assertRaises(InputError) as raised:
                     summary(log)
-                self.assertIn("unknown Inspect AI version", str(raised.exception))
+                self.assertTrue(
+                    str(raised.exception).startswith(f"This log comes from {source}. ")
+                )
                 self.assertNotIn("private", str(raised.exception))
         with self.assertRaisesRegex(InputError, "This log has format 3"):
             summary({**example(), "version": 3})
