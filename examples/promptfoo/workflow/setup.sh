@@ -3,7 +3,7 @@
 set -eu
 work=${1:?pass a new directory outside the checkout}
 mkdir -m 700 "$work"
-python3 -m venv "$work/venv"
+python3.12 -m venv "$work/venv"
 "$work/venv/bin/python" -m pip install lintlang==1.0.1 hermes-rubric==1.2.3 eval-coverage-check==0.4.2 PyYAML==6.0.3
 for version in 0.128.0 0.127.0; do
   npm install --prefix "$work/$version" --ignore-scripts --no-audit --no-fund "promptfoo@$version"

@@ -6,15 +6,14 @@ Finally compare the grades with three cases planned before the run.
 
 ## Try it
 
-Use a POSIX shell, Python 3.12 with venv, Node 24.15+ in the 24.x line,
+Use a POSIX shell, `python3.12` with venv, Node 24.15+ in the 24.x line,
 npm and curl. From the repository root, run the following. Setup downloads
 two isolated Promptfoo runners and five pinned fixture files. Allow about
 2 GB for the installations plus space for npm's cache.
 
 ```sh
-set -eu
-work="$(mktemp -d)/handoff"
-sh examples/promptfoo/workflow/setup.sh "$work"
+work="$(mktemp -d)/handoff" &&
+sh examples/promptfoo/workflow/setup.sh "$work" &&
 "$work/venv/bin/python" examples/promptfoo/workflow/replay.py "$work"
 ```
 
@@ -43,12 +42,14 @@ checks those exits and the resulting counts. It also rejects an unknown
 case ID. A successful replay exits zero. Run the last command again for a
 fresh evidence directory. Under its `hermes-rubric/` folder, compare
 `partial.json` with `partial-receipt.json`. Keep exports local because they
-include text and citations. The coverage receipt reports only counts.
+include text, citations and local file paths. The coverage receipt reports
+aggregate counts and status.
 
 ## Reuse in CI
 
 In a clean checkout with the prerequisites above, use the three setup
-and replay commands as one shell step. To rerun in a trusted job with
+and replay commands as one shell step. They check the published 0.4.2
+package. Run the repository tests separately to check your branch. To rerun in a trusted job with
 the same setup, keep the work directory at its original absolute path and
 repeat just the last command. Avoid uploading the working directory.
 This smoke test fails on unexpected behavior, including a changed fixture
