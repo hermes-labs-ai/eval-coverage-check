@@ -27,7 +27,7 @@ cat > run.json <<'JSON'
   "records": [{"id": 1, "epoch": 1, "outcome": "pass", "error": false}]
 }
 JSON
-uvx eval-coverage-check@0.4.2 audit run.json
+uvx eval-coverage-check@0.4.3 audit run.json
 echo "exit code: $?"
 ```
 
@@ -48,10 +48,10 @@ The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/exam
 
 ## Install
 
-With [uv](https://docs.astral.sh/uv/), run the base CLI without installing it. This prints `0.4.2`.
+With [uv](https://docs.astral.sh/uv/), run the base CLI without installing it. This prints `0.4.3`.
 
 ```sh
-uvx eval-coverage-check@0.4.2 --version
+uvx eval-coverage-check@0.4.3 --version
 ```
 
 Or, for JSON files on macOS, install the base CLI from the [Hermes Labs Homebrew tap](https://github.com/hermes-labs-ai/homebrew-tap/blob/main/Formula/eval-coverage-check.rb).
@@ -63,16 +63,16 @@ brew install hermes-labs-ai/tap/eval-coverage-check
 Or install the base CLI in a Python 3.10+ virtual environment.
 
 ```sh
-python -m pip install eval-coverage-check==0.4.2
+python -m pip install eval-coverage-check==0.4.3
 ```
 
 For native `.eval` files, install the Inspect extra in a separate **Python 3.11+** environment. This pins the official Inspect reader to 0.3.299, which reads `.eval` files from every supported version.
 
 ```sh
-python -m pip install 'eval-coverage-check[inspect]==0.4.2'
+python -m pip install 'eval-coverage-check[inspect]==0.4.3'
 ```
 
-After a Homebrew or pip install, run the example above with `eval-coverage-check audit run.json`. The commands below use this shorter form. With uv and JSON files, type `uvx eval-coverage-check@0.4.2` in place of `eval-coverage-check`.
+After a Homebrew or pip install, run the example above with `eval-coverage-check audit run.json`. The commands below use this shorter form. With uv and JSON files, type `uvx eval-coverage-check@0.4.3` in place of `eval-coverage-check`.
 
 ## More examples
 
@@ -274,6 +274,8 @@ Use the [Eval Coverage Check Action](https://github.com/marketplace/actions/eval
 ```
 
 After rescoring, the same key can refer to different scoring passes across samples. [Version 0.3.1](https://github.com/hermes-labs-ai/eval-coverage-check-action/releases/tag/v0.3.1) rejects an ambiguous key before writing a receipt. Keep the original log and use distinct score names or score a separate copy once.
+
+Action v0.3.1 installs checker 0.4.2, which refuses logs from Inspect AI 0.3.298 and 0.3.299. For those logs use the workflow linked below, which installs 0.4.3.
 
 [Try the classroom report](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/classroom#try-the-same-gap-in-github-actions) for a wrong answer, a crash and a missing record. The [workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/.github/workflows/classroom.yml) produces a browser link that lets a reviewer replay the counts without the log. Check whether you can share the counts first.
 
