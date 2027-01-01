@@ -10,6 +10,6 @@
   "license": "https://spdx.org/licenses/MIT",
   "programmingLanguage": "Python",
   "runtimePlatform": "Python >=3.10",
-  "identifier": ["https://pypi.org/project/eval-coverage-check/0.4.3/"],
+  "identifier": ["https://pypi.org/project/eval-coverage-check/"],
   "keywords": ["Inspect AI", "evaluation coverage", "paired regression"]
 }
