@@ -19,8 +19,12 @@ For an accounting change add a minimal synthetic case to the differential suite.
 
 Update both checker versions and regenerate examples/receipt.json on version changes. Run `python browser/build-bundle.py` after changing browser files. Test the ZIP over localhost as described in [browser/README.md](browser/README.md). Keep this repository authoritative. Update the company site's `scripts/sync-eval-coverage.py` digest from the reviewed release ZIP and run it with `--sync PATH_TO_ZIP`. Verify both published downloads against the release hash.
 
-Publish the reviewed tag's `browser/` tree as the root of the project's
+Publish the reviewed release commit's `browser/` tree as the root of the project's
 `gh-pages` deployment branch. Preserve earlier deployments in its history.
 Check that the public `#pair=` example runs, an edit produces a working new
-review link and the ZIP matches the release before publishing the package.
+review link and the ZIP matches that commit before publishing the package.
+Then push the tag `vX.Y.Z` on the same commit. The tag starts
+[publish.yml](.github/workflows/publish.yml), which builds, tests and uploads the
+package to PyPI with trusted publishing. Attach the files from PyPI to the
+GitHub release.
 The company site is a separate mirror. Keep its existing approvals intact.
