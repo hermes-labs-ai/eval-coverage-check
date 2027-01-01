@@ -12,29 +12,9 @@ Choose **Try the five-case example**. Of five planned cases, four have records. 
 
 [Check or compare your own Inspect runs](#check-an-inspect-run) · [Catch regressions in CI](#catch-a-regression-even-when-accuracy-stays-flat)
 
-## Install
-
-For JSON files on macOS, install the base CLI from the [Hermes Labs Homebrew tap](https://github.com/hermes-labs-ai/homebrew-tap/blob/main/Formula/eval-coverage-check.rb).
-
-```sh
-brew install hermes-labs-ai/tap/eval-coverage-check
-```
-
-Or install the base CLI with Python 3.10+.
-
-```sh
-python -m pip install eval-coverage-check==0.4.2
-```
-
-For native `.eval` files, install the Inspect extra in a separate **Python 3.11+** environment. This pins the official Inspect reader to 0.3.297.
-
-```sh
-python -m pip install 'eval-coverage-check[inspect]==0.4.2'
-```
-
 ## One pass, one missing case
 
-Try this in an empty directory with any installation above.
+Try this in an empty folder. It needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and a macOS or Linux shell. To use Homebrew or pip instead, see [Install](#install).
 
 **Expected: exit 1** because only one of two planned cases has a score, even though the source run reports success.
 
@@ -47,7 +27,8 @@ cat > run.json <<'JSON'
   "records": [{"id": 1, "epoch": 1, "outcome": "pass", "error": false}]
 }
 JSON
-eval-coverage-check audit run.json
+uvx eval-coverage-check@0.4.2 audit run.json
+echo "exit code: $?"
 ```
 
 The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/run.json) deliberately uses two different identifiers, integer `1` and string `"1"`. Only the integer has a score. Here are the key fields from the [exact tested receipt](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/receipt.json).
@@ -64,6 +45,36 @@ The [input](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/exam
   "score_with_error_cases": 0
 }
 ```
+
+## Install
+
+With [uv](https://docs.astral.sh/uv/), run the base CLI without installing it. This prints `0.4.2`.
+
+```sh
+uvx eval-coverage-check@0.4.2 --version
+```
+
+Or, for JSON files on macOS, install the base CLI from the [Hermes Labs Homebrew tap](https://github.com/hermes-labs-ai/homebrew-tap/blob/main/Formula/eval-coverage-check.rb).
+
+```sh
+brew install hermes-labs-ai/tap/eval-coverage-check
+```
+
+Or install the base CLI in a Python 3.10+ virtual environment.
+
+```sh
+python -m pip install eval-coverage-check==0.4.2
+```
+
+For native `.eval` files, install the Inspect extra in a separate **Python 3.11+** environment. This pins the official Inspect reader to 0.3.297.
+
+```sh
+python -m pip install 'eval-coverage-check[inspect]==0.4.2'
+```
+
+After a Homebrew or pip install, run the example above with `eval-coverage-check audit run.json`. The commands below use this shorter form. With uv and JSON files, type `uvx eval-coverage-check@0.4.2` in place of `eval-coverage-check`.
+
+## More examples
 
 [Native Inspect walkthrough](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md) · [Filter regressions in pandas](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/inspect.md#filter-regressions-in-a-dataframe) · [Download the offline browser and Node CLI](https://github.com/hermes-labs-ai/eval-coverage-check/raw/main/browser/eval-coverage-check.zip)
 
@@ -470,6 +481,6 @@ A release report that shows only the two means, the scored counts and even the o
 
 ## Source and verification
 
-The [original MIT browser tool](https://github.com/roli-lpci/hermes-labs-v2/tree/d8b0c5bffbc6c9757317f841f0e35f4e3ab9f1df/public/research/examples/eval-coverage-check) and [earlier Python reader](https://hermes-labs.ai/research/inspect-ai-score-missing-samples) inform this package. This repository maintains the browser bundle and Python implementation together. [Differential tests](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/tests/test_parity.py) check JSON receipts, hashes and exit codes across both runtimes.
+The original MIT browser tool and [earlier Python reader](https://hermes-labs.ai/research/inspect-ai-score-missing-samples) inform this package. This repository maintains the browser bundle and Python implementation together. [Differential tests](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/tests/test_parity.py) check JSON receipts, hashes and exit codes across both runtimes.
 
 [Contributing](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/CONTRIBUTING.md) · [Security](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/SECURITY.md) · [MIT license](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/LICENSE) · [Sponsor Hermes Labs](https://github.com/sponsors/hermes-labs-ai)
