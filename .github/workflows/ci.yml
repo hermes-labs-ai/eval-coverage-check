@@ -32,10 +32,17 @@ jobs:
           python -m pip install --no-deps dist/*.whl
           eval-coverage-check --version
           python -m unittest discover -s tests
+      - name: Check real logs from every supported Inspect AI version
+        if: matrix.python == '3.12'
+        run: |
+          for version in 0.3.295 0.3.297 0.3.298 0.3.299; do
+            python -m pip install "inspect-ai==$version"
+            python -m unittest discover -s tests -p test_inspect.py
+          done
       - name: Replay native logs and Rubric offline
         if: matrix.python == '3.12'
         run: |
-          python -m pip install 'inspect-ai==0.3.297' 'hermes-rubric[inspect]==1.3.1'
+          python -m pip install 'inspect-ai==0.3.299' 'hermes-rubric[inspect]==1.3.1'
           python -m unittest discover -s tests -p test_inspect.py
           python examples/inspect_demo.py "$RUNNER_TEMP/demo" --verify
       - name: Check the optional DataFrame example against both native logs

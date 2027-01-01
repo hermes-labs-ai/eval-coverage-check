@@ -1,7 +1,9 @@
 /** A narrow reader for `inspect log dump` output from verified Inspect AI releases. */
-import { parseInput, audit, InputError, MAX_CASES } from "./coverage.mjs";
-const VERIFIED_VERSIONS = ["0.3.295", "0.3.297"];
-export const INSPECT_VERSIONS = VERIFIED_VERSIONS.join(" or ");
+import { parseInput, audit, InputError, MAX_CASES, VERSION } from "./coverage.mjs";
+// Each entry was checked against real logs from that release. Keep the list in
+// step with src/eval_coverage_check/inspect.py.
+const VERIFIED_VERSIONS = ["0.3.295", "0.3.297", "0.3.298", "0.3.299"];
+export const INSPECT_VERSIONS = `${VERIFIED_VERSIONS.slice(0, -1).join(", ")} or ${VERIFIED_VERSIONS.at(-1)}`;
 export const MAX_LOG_BYTES = 20 * 1024 * 1024;
 function fail(message) { throw new InputError(message); }
 function obj(value, name) {
@@ -11,13 +13,26 @@ function count(value, name) {
   if (value !== null && value !== undefined && (!Number.isSafeInteger(value) || value < 0)) fail(`${name}: expected a nonnegative safe integer or null.`);
   return value ?? null;
 }
-export function normalizeInspect(log, planned, scorer) {
-  obj(log, "Inspect log");
-  if (log.version !== 2) fail("Expected Inspect log format version 2.");
-  if (Object.hasOwn(log, "invalidated") && log.invalidated !== false) fail("Invalidated logs are unsupported.");
+function requireSupported(log) {
+  if (log.version !== 2) fail(`Expected Inspect log format 2. This log has format ${Number.isSafeInteger(log.version) ? log.version : "unknown"}.`);
   obj(log.eval, "Inspect eval");
   obj(log.eval.packages, "Inspect packages");
-  if (!VERIFIED_VERSIONS.includes(log.eval.packages.inspect_ai)) fail(`Native JSON support is verified only for Inspect AI ${INSPECT_VERSIONS}.`);
+  const version = log.eval.packages.inspect_ai;
+  if (VERIFIED_VERSIONS.includes(version)) return;
+  // Echo only text shaped like a version. Anything else could be private.
+  const named = typeof version === "string" && /^[0-9]{1,9}(\.[0-9]{1,9}){1,3}[0-9A-Za-z.+]{0,20}$/.test(version);
+  fail(`This log comes from ${named ? `Inspect AI ${version}` : "an unknown Inspect AI version"}. `
+    + `Eval Coverage Check ${VERSION} supports Inspect AI ${INSPECT_VERSIONS}. `
+    + "Other versions are refused because a wrong count is worse than no count. "
+    + "Keep this log and look for a newer release at "
+    + "https://github.com/hermes-labs-ai/eval-coverage-check/releases, "
+    + "or run the evaluation again with a supported version. "
+    + "Exporting the log again does not change its version.");
+}
+export function normalizeInspect(log, planned, scorer) {
+  obj(log, "Inspect log");
+  requireSupported(log);
+  if (Object.hasOwn(log, "invalidated") && log.invalidated !== false) fail("Invalidated logs are unsupported.");
   if (!["success", "error", "cancelled", "started"].includes(log.status)) fail("Unrecognized native run status.");
   if (!Array.isArray(log.samples)) fail("A full native dump with a samples array is required; header-only logs cannot establish sample coverage.");
   if (log.samples.length > MAX_CASES) fail("Native log has more than 10,000 samples.");

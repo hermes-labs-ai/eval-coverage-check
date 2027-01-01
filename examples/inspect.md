@@ -9,7 +9,7 @@ Both Inspect runs get one of two cases right. Compare the cases and you’ll fin
 From the repository root, in a fresh Python 3.12 virtual environment, run the following commands. Use a new destination directory each time.
 
 ```sh
-python -m pip install '.[inspect]' 'inspect-ai==0.3.297' 'hermes-rubric[inspect]==1.3.1'
+python -m pip install '.[inspect]' 'inspect-ai==0.3.299' 'hermes-rubric[inspect]==1.3.1'
 python examples/inspect_demo.py demo --verify
 ```
 

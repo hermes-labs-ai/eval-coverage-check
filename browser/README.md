@@ -2,7 +2,7 @@
 
 [Python package, native .eval support and CI](https://github.com/hermes-labs-ai/eval-coverage-check#install) · Browser and JavaScript bundle 0.4.2
 
-Account for a frozen evaluation roster beside the scores. Inspect a full **Inspect AI 0.3.295 or 0.3.297** JSON export locally in the browser or apply the same deterministic accounting in CI. Missing records, missing scorer results, explicit unscored results, errors, duplicate identities and unknown records remain distinct.
+Account for a frozen evaluation roster beside the scores. Inspect a full **Inspect AI 0.3.295, 0.3.297, 0.3.298 or 0.3.299** JSON export locally in the browser or apply the same deterministic accounting in CI. Missing records, missing scorer results, explicit unscored results, errors, duplicate identities and unknown records remain distinct.
 
 This is a coverage check, not a new detector, benchmark, security guarantee or correctness assessment. A complete report can contain failed evaluations. It cannot establish that the roster or scorer is right, explain why a record is missing, or select the correct retry on your behalf.
 
@@ -36,7 +36,7 @@ The smoke demo invokes the shipped checker on three designed native-shaped contr
 
 [Try two runs with matching totals](https://hermes-labs-ai.github.io/eval-coverage-check/#compare). Each synthetic run has two correct and two incorrect labels among four comparable cases. One case improves and another regresses. Of six planned cases, one has no record and another has a numeric score in both runs. Expand **Show planned case states locally** and filter for regressions to locate the changed ID and epoch.
 
-To compare your own runs, choose **Compare two runs**, select two full Inspect AI 0.3.295 or 0.3.297 dumps and one independently frozen roster, and enter the same scorer key for both. In CI, run the following commands using Node 22 or newer for the checker.
+To compare your own runs, choose **Compare two runs**, select two full Inspect AI 0.3.295, 0.3.297, 0.3.298 or 0.3.299 dumps and one independently frozen roster, and enter the same scorer key for both. In CI, run the following commands using Node 22 or newer for the checker.
 
 ```sh
 inspect log dump before.eval > before.json
@@ -44,7 +44,7 @@ inspect log dump after.eval > after.json
 node check-pair.mjs before.json after.json planned.json compare_answer > pair.json
 ```
 
-Each log’s recorded `eval.packages.inspect_ai` must be exactly `0.3.295` or `0.3.297`. The two versions can differ. The receipt reports each version under `before.adapter` and `after.adapter`. The comparison matches each planned ID, its type and epoch regardless of sample order. Verify that the task, dataset and scoring rules are comparable yourself. A matching key alone cannot establish that. The report counts supplied labels without recomputing accuracy or testing significance.
+Each log’s recorded `eval.packages.inspect_ai` must be exactly `0.3.295`, `0.3.297`, `0.3.298` or `0.3.299`. The two versions can differ. The receipt reports each version under `before.adapter` and `after.adapter`. The comparison matches each planned ID, its type and epoch regardless of sample order. Verify that the task, dataset and scoring rules are comparable yourself. A matching key alone cannot establish that. The report counts supplied labels without recomputing accuracy or testing significance.
 
 | Count | Meaning |
 | --- | --- |
@@ -69,7 +69,7 @@ A complete comparison with at least one regression exits `3`, even if another ca
 
 ## Your first run
 
-Use your existing Inspect AI 0.3.295 or 0.3.297 environment to export **one local log**. The official command resolves the native `.eval` format; this utility does not parse ZIP or journal internals.
+Use your existing Inspect AI 0.3.295, 0.3.297, 0.3.298 or 0.3.299 environment to export **one local log**. The official command resolves the native `.eval` format; this utility does not parse ZIP or journal internals.
 
 ```sh
 inspect log dump run.eval > run.json
@@ -126,7 +126,7 @@ One input represents one full native log and one scorer. The tool does not combi
 
 The static browser page contains no analytics, third-party scripts, storage writes, model calls or upload endpoint. Its content policy blocks network connections from scripts. Selected files are read in browser memory; Clear removes selected files and rendered results. The page's normal source/style requests still reach its host. The aggregate download omits case IDs and raw content; input hashes can still identify known source files.
 
-Supported native format: **full `inspect log dump` output from Inspect AI 0.3.295 or 0.3.297, log format version 2**. Both single and paired checks reject invalidated logs and samples. Raw `.eval`, JSONL and Promptfoo uploads are not supported. Use the official Inspect exporter for `.eval`.
+Supported native format: **full `inspect log dump` output from Inspect AI 0.3.295, 0.3.297, 0.3.298 or 0.3.299, log format version 2**. Both single and paired checks reject invalidated logs and samples. Raw `.eval`, JSONL and Promptfoo uploads are not supported. Use the official Inspect exporter for `.eval`.
 
 Limits: 20 MiB native dump, 2 MiB roster or normalized input, 10,000 planned cases and 10,000 observed records, at most 40 nested JSON levels. Duplicate JSON keys reject the input. IDs use exact string/integer identity and epochs; unsafe integers and negative-zero IDs are rejected. Bounds intentionally exclude large logs. Use the existing Python Inspect reader for logs outside these browser limits.
 
@@ -143,7 +143,7 @@ node --test coverage.test.mjs pair.test.mjs
 
 To check replay navigation at phone width, select **Try two runs with matching totals** and download the review note. Append the link’s `#pair=…` fragment to the local URL above. Run the synthetic comparison, return to the top and choose **Check your own run**. The replay and result should close, leaving the start of the file form in view. Use Back to return to the shared counts.
 
-The browser and native CLI use `inspect-json.mjs` and `coverage.mjs`. Native integration verification must export an actual log with each supported Inspect CLI and use an independently frozen roster; the unit tests' native-shaped inputs are synthetic schema fixtures, not a claim of outside use. `make-native-fixture.py` generates designed mock-model logs for this local replay and requires Inspect AI 0.3.295 or 0.3.297.
+The browser and native CLI use `inspect-json.mjs` and `coverage.mjs`. Native integration verification must export an actual log with each supported Inspect CLI and use an independently frozen roster; the unit tests' native-shaped inputs are synthetic schema fixtures, not a claim of outside use. `make-native-fixture.py` generates designed mock-model logs for this local replay and requires Inspect AI 0.3.295, 0.3.297, 0.3.298 or 0.3.299.
 
 ## Repeated scorer names
 

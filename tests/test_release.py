@@ -40,6 +40,27 @@ class ReleaseTests(unittest.TestCase):
                      "roster-file", "scorer", "check", "clear"):
             self.assertIn(name, disabled)
 
+    def test_supported_inspect_versions_agree(self):
+        import re
+
+        from eval_coverage_check.inspect import _SUPPORTED, _VERSIONS
+
+        def read(path):
+            return (ROOT / path).read_text(encoding="utf-8")
+
+        for path, pattern in (
+            ("browser/inspect-json.mjs", r"VERIFIED_VERSIONS = \[(.+?)\]"),
+            ("browser/make-native-fixture.py", r'version\("inspect-ai"\) not in \((.+?)\)'),
+            (".github/workflows/ci.yml", r"for version in (.+?);"),
+        ):
+            with self.subTest(path=path):
+                listed = re.search(pattern, read(path))[1]
+                self.assertEqual(tuple(re.findall(r"[0-9.]+[0-9]", listed)), _VERSIONS)
+        for path in ("README.md", "browser/README.md", "browser/index.html"):
+            with self.subTest(path=path):
+                self.assertIn(f"Inspect AI {_SUPPORTED}", read(path))
+        self.assertIn(f'inspect = ["inspect-ai=={_VERSIONS[-1]}"]', read("pyproject.toml"))
+
     def test_bundle_matches_browser(self):
         from zipfile import ZipFile
 

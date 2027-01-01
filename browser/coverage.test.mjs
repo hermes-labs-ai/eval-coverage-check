@@ -70,13 +70,19 @@ test("native C/I output labels do not hide a reported failure", () => {
 test("native adapter reports only the exact releases verified by replay", () => {
   const log = native();
   const inspect = () => inspectNativeText(JSON.stringify(log), JSON.stringify(complete().planned), "answer");
-  for (const version of ["0.3.295", "0.3.297"]) {
+  for (const version of ["0.3.295", "0.3.297", "0.3.298", "0.3.299"]) {
     log.eval.packages.inspect_ai = version;
     assert.ok(inspect().summary.adapter.startsWith(`inspect-ai/${version} `));
   }
-  for (const version of ["0.3.296", "0.3.298", "0.3.297rc1", "0.3.297 ", ["0.3.297"], null, undefined]) {
+  for (const version of ["0.3.296", "0.3.300", "0.3.299rc1"]) {
     log.eval.packages.inspect_ai = version;
-    assert.throws(inspect, /Native JSON support/);
+    assert.throws(inspect, error => error.message.startsWith(`This log comes from Inspect AI ${version}. `)
+      && error.message.includes("supports Inspect AI 0.3.295, 0.3.297, 0.3.298 or 0.3.299. ")
+      && error.message.includes("eval-coverage-check/releases"));
+  }
+  for (const version of ["PRIVATE", "0.3.299 ", "0.3.299\n", "0.3." + "9".repeat(99), ["0.3.299"], null, undefined]) {
+    log.eval.packages.inspect_ai = version;
+    assert.throws(inspect, /^InputError: This log comes from an unknown Inspect AI version\. /);
   }
 });
 test("native NaN, absent scorer, missing record, and score+error remain separate", () => {

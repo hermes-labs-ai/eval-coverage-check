@@ -20,7 +20,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-inspect = ["inspect-ai==0.3.297"]
+inspect = ["inspect-ai==0.3.299"]
 
 [project.scripts]
 eval-coverage-check = "eval_coverage_check.cli:main"

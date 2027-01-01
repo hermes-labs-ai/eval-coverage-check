@@ -163,6 +163,42 @@ class CliParity(unittest.TestCase):
             with self.subTest(name=name):
                 self.check("audit", "invalid", payload)
 
+    def test_supported_and_refused_producers(self):
+        for version in ("0.3.295", "0.3.297", "0.3.298", "0.3.299"):
+            with self.subTest(version=version):
+                self.check("inspect", "complete", log("C", "I", 1, "C", version=version), PLAN)
+        newest = log("C", "I", "I", "C", version="0.3.299")
+        for version in ("0.3.296", "0.3.300", "PRIVATE", "0.3.299\n", None, ["0.3.299"]):
+            with self.subTest(version=version):
+                refused = log("C", "I", "I", "C", version=version)
+                self.check("inspect", "invalid", refused, PLAN)
+                self.check("pair", "invalid", newest, refused, PLAN)
+
+    def test_refusal_text_matches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            plan = Path(directory) / "plan.json"
+            plan.write_bytes(encode(PLAN))
+            source = Path(directory) / "log.json"
+            for change in (
+                {"version": "0.3.300"}, {"version": "PRIVATE"}, {"version": "0.3.299\n"}, {"format": 3},
+            ):
+                data = log("C", version=change.get("version", "0.3.299"))
+                data["version"] = change.get("format", 2)
+                source.write_bytes(encode(data))
+                messages = [
+                    subprocess.run(
+                        [*cli, str(source), str(plan), SCORER],
+                        capture_output=True, text=True, check=False, timeout=15,
+                    ).stderr
+                    for cli in (
+                        ["node", str(BROWSER / "check-inspect.mjs")],
+                        [sys.executable, "-m", "eval_coverage_check", "inspect"],
+                    )
+                ]
+                with self.subTest(change=change):
+                    self.assertTrue(messages[0])
+                    self.assertEqual(messages[0], messages[1])
+
     def test_numeric_and_absent_scores(self):
         self.check("inspect", "complete", log(0, 1, 4.5, 10), PLAN)
         data = log(float("nan"), 9, 0)
