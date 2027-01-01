@@ -39,11 +39,11 @@ test("equal totals mask opposing changes while missing and numeric cases remain 
 });
 
 test("pair preserves each verified release and rejects an unverified side", () => {
-  const newer = i.replace("0.3.295", "0.3.297");
+  const newer = i.replace("0.3.295", "0.3.299");
   const { summary } = compare(c, newer);
   assert.equal(summary.ci, 1);
   assert.ok(summary.before.adapter.startsWith("inspect-ai/0.3.295 "));
-  assert.ok(summary.after.adapter.startsWith("inspect-ai/0.3.297 "));
+  assert.ok(summary.after.adapter.startsWith("inspect-ai/0.3.299 "));
   const unverified = c.replace("0.3.295", "0.3.296");
   assert.throws(() => compare(unverified, newer), /Before log or roster rejected/);
   assert.throws(() => compare(newer, unverified), /After log or roster rejected/);
