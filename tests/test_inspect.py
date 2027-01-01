@@ -2,17 +2,19 @@
 
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 import warnings
+from importlib.metadata import version
 from importlib.util import find_spec
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from eval_coverage_check.core import InputError, parse_input
-from eval_coverage_check.inspect import inspect_log
+from eval_coverage_check.inspect import _VERSIONS, inspect_log
 
 PLAN = [{"id": "private case", "epoch": 1}]
 
@@ -111,10 +113,56 @@ class InspectDumpTests(unittest.TestCase):
         log["eval"]["scorers"][0]["score_name"] = []
         with self.assertRaises(InputError):
             summary(log)
-        log = example()
-        log["eval"]["packages"]["inspect_ai"] = "0.3.296"
-        with self.assertRaises(InputError):
-            summary(log)
+
+    def test_supported_producers(self):
+        for release in ("0.3.295", "0.3.297", "0.3.298", "0.3.299"):
+            with self.subTest(release=release):
+                log = example()
+                log["eval"]["packages"]["inspect_ai"] = release
+                self.assertTrue(
+                    summary(log)["adapter"].startswith(f"inspect-ai/{release} ")
+                )
+
+    def test_untested_producer_is_refused_with_a_next_step(self):
+        for release in ("0.3.296", "0.3.300", "0.4.0", "0.3.299rc1", "0.3.300.dev1"):
+            with self.subTest(release=release):
+                log = example()
+                log["eval"]["packages"]["inspect_ai"] = release
+                with self.assertRaises(InputError) as raised:
+                    summary(log)
+                message = str(raised.exception)
+                self.assertIn(f"comes from Inspect AI {release}. ", message)
+                self.assertIn("0.3.295, 0.3.297, 0.3.298 or 0.3.299", message)
+                self.assertIn("eval-coverage-check/releases", message)
+                self.assertIn("run the evaluation again", message)
+
+    def test_refusal_never_echoes_private_text(self):
+        unknown = "an unknown Inspect AI version"
+        for release, source in (
+            ("0.3.299+private", "a local build of Inspect AI 0.3.299"),
+            ("0.3.299+private\r", "a local build of Inspect AI 0.3.299"),
+            ("0.3.300.dev1+private", "a local build of Inspect AI 0.3.300.dev1"),
+            ("0.3.299private", unknown),
+            ("0.3.299 private", unknown),
+            ("private", unknown),
+            ("0.3.299\n", unknown),
+            ("0.3." + "9" * 99, unknown),
+            (["0.3.299"], unknown),
+            (None, unknown),
+        ):
+            with self.subTest(release=release):
+                log = example()
+                log["eval"]["packages"]["inspect_ai"] = release
+                with self.assertRaises(InputError) as raised:
+                    summary(log)
+                self.assertTrue(
+                    str(raised.exception).startswith(f"This log comes from {source}. ")
+                )
+                self.assertNotIn("private", str(raised.exception))
+        with self.assertRaisesRegex(InputError, "This log has format 3"):
+            summary({**example(), "version": 3})
+        with self.assertRaisesRegex(InputError, "This log has format unknown"):
+            summary({**example(), "version": "private"})
 
     def test_malformed_archive(self):
         with self.assertRaises(InputError) as raised:
@@ -131,6 +179,17 @@ class NativeInspectTests(unittest.TestCase):
             ([("header.json", b'{"version":"2"}')], "format version"),
             ([("header.json", b"{}")], "format version"),
             ([("header.json", b'{"version":2,"invalidated":true}')], "Invalidated"),
+            (
+                [
+                    # The producer is named even when its samples are unreadable.
+                    ("samples/a.json", b'{"id":true,"epoch":1}'),
+                    (
+                        "header.json",
+                        b'{"version":2,"eval":{"packages":{"inspect_ai":"0.3.300"}}}',
+                    ),
+                ],
+                "comes from Inspect AI 0.3.300",
+            ),
             ([("_journal/start.json", b"{}")], "finalized"),
             ([("x", b""), ("x", b"")], "Duplicate archive"),
             ([("x.json", b'{"a":1,"a":2}')], "Duplicate JSON"),
@@ -198,23 +257,115 @@ class NativeInspectTests(unittest.TestCase):
                 stdout=subprocess.DEVNULL,
                 timeout=90,
             )
-            for status in ("complete", "incomplete"):
+            expected = {
+                "complete": {"pass": 1, "fail": 1},
+                "incomplete": {
+                    "pass": 3,
+                    "fail": 2,
+                    "explicit_unscored": 2,
+                    "no_scorer_result": 2,
+                    "error_without_score": 1,
+                    "missing_record": 2,
+                },
+            }
+            for status, states in expected.items():
                 directory = root / status
-                plan = parse_input((directory / "planned.json").read_bytes())
-                (path,) = (directory / "logs").glob("*.eval")
-                result = inspect_log(
-                    path.read_bytes(), plan, "grade_answer", native=True
+                roster = directory / "planned.json"
+                plan = parse_input(roster.read_bytes())
+                (archive,) = (directory / "logs").glob("*.eval")
+                (written,) = (directory / "logs").glob("*.json")
+                dump = directory / "dump.json"
+                with dump.open("wb") as stream:
+                    subprocess.run(
+                        [sys.executable, "-m", "inspect_ai", "log", "dump", str(archive)],
+                        check=True,
+                        stdout=stream,
+                        timeout=90,
+                    )
+                for path in (archive, written, dump):
+                    with self.subTest(status=status, source=path.suffix, name=path.stem):
+                        native = path.suffix == ".eval"
+                        report = inspect_log(
+                            path.read_bytes(), plan, "grade_answer", native=native
+                        )["summary"]
+                        self.assertIn(f"inspect-ai/{version('inspect-ai')} ", report["adapter"])
+                        self.assertEqual(report["status"], status)
+                        self.assertEqual(
+                            {k: n for k, n in report["states"].items() if n}, states
+                        )
+                        if native or not shutil.which("node"):
+                            continue
+                        run = subprocess.run(
+                            [
+                                "node",
+                                str(generator.with_name("check-inspect.mjs")),
+                                str(path),
+                                str(roster),
+                                "grade_answer",
+                            ],
+                            check=False,
+                            capture_output=True,
+                            timeout=30,
+                        )
+                        self.assertEqual(run.returncode, int(status != "complete"))
+                        browser = json.loads(run.stdout)
+                        for key in ("status", "states", "native", "adapter"):
+                            self.assertEqual(browser[key], report[key])
+
+    def test_installed_release_is_supported(self):
+        self.assertIn(version("inspect-ai"), _VERSIONS)
+
+    def test_rescoring_never_mixes_two_passes(self):
+        """Only the last case has a first grade (I). The second pass grades all C."""
+        from inspect_ai import Task, score
+        from inspect_ai import eval as evaluate
+        from inspect_ai.dataset import Sample
+        from inspect_ai.log import write_eval_log
+        from inspect_ai.scorer import Score, accuracy, scorer
+
+        second = False
+
+        @scorer(metrics=[accuracy()])
+        def grade():
+            async def run(state, target):
+                if second:
+                    return Score(value="C")
+                return Score(value="I") if state.sample_id == "c" else None
+
+            return run
+
+        plan = [{"id": case, "epoch": 1} for case in "abc"]
+        named = tuple(map(int, version("inspect-ai").split("."))) >= (0, 3, 299)
+        with tempfile.TemporaryDirectory() as tmp:
+            # Inspect AI 0.3.299 added dicts of scorers to Task.
+            for scorers in (grade, lambda: {"grade": grade()}) if named else (grade,):
+                second = False
+                task = Task(
+                    dataset=[Sample(id=case, input="q", target="a") for case in "abc"],
+                    scorer=scorers(),
                 )
-                report = result["summary"]
-                self.assertEqual(report["status"], status)
-                self.assertEqual(report["states"]["pass"], 1)
-                if status == "complete":
-                    self.assertEqual(report["states"]["fail"], 1)
-                else:
-                    for state in (
-                        "explicit_unscored",
-                        "no_scorer_result",
-                        "missing_record",
-                        "error_without_score",
-                    ):
-                        self.assertEqual(report["states"][state], 1)
+                (log,) = evaluate(
+                    task, model="mockllm/model", log_dir=tmp, display="none"
+                )
+                second = True
+                log = score(log, grade(), action="append", display="none")
+                for suffix in (".eval", ".json"):
+                    path = Path(tmp) / f"rescored{suffix}"
+                    write_eval_log(log, str(path))
+
+                    def states(key, path=path, suffix=suffix):
+                        report = inspect_log(
+                            path.read_bytes(), plan, key, native=suffix == ".eval"
+                        )
+                        return [row["state"] for row in report["details"]]
+
+                    with self.subTest(scorers=scorers, suffix=suffix):
+                        if scorers is grade:
+                            for key in ("grade", "grade1"):
+                                with self.assertRaisesRegex(InputError, "Repeated"):
+                                    states(key)
+                        else:
+                            self.assertEqual(
+                                states("grade"), ["no_scorer_result"] * 2 + ["fail"]
+                            )
+                            self.assertEqual(states("grade1"), ["pass"] * 3)

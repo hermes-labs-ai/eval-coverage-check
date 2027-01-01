@@ -1,18 +1,58 @@
 """Read one local Inspect run without combining attempts or computing metrics."""
 
+import re
 from io import BytesIO
 from math import isinf, isnan
 from zipfile import ZipFile
 
+from ._version import VERSION
 from .core import MAX_CASES, MAX_LOG_BYTES, InputError, audit, parse_input, safe_integer
 
-_VERSIONS = ("0.3.295", "0.3.297")
+# Each entry was checked against real logs from that release. Keep the list in
+# step with browser/inspect-json.mjs.
+_VERSIONS = ("0.3.295", "0.3.297", "0.3.298", "0.3.299")
+_SUPPORTED = f"{', '.join(_VERSIONS[:-1])} or {_VERSIONS[-1]}"
 
 
 def _object(value, label):
     if not isinstance(value, dict):
         raise InputError(f"Expected an object for {label}.")
     return value
+
+
+def _require_supported(log):
+    """Return the producer version, or refuse a log that no one has tested."""
+    found = log.get("version")
+    if found != 2:
+        label = int(found) if safe_integer(found) else "unknown"
+        raise InputError(f"Expected Inspect log format 2. This log has format {label}.")
+    packages = _object(
+        _object(log.get("eval"), "Inspect eval").get("packages"), "Inspect packages"
+    )
+    version = packages.get("inspect_ai")
+    if version not in _VERSIONS:
+        # Show only the public version number. A local label such as
+        # 0.3.299+client can name a customer or project in CI logs.
+        named = isinstance(version, str) and re.fullmatch(
+            r"([0-9]{1,9}(?:\.[0-9]{1,9}){1,3}"
+            r"(?:(?:a|b|rc)[0-9]{1,9})?(?:\.post[0-9]{1,9})?(?:\.dev[0-9]{1,9})?)(\+[\s\S]*)?",
+            version,
+        )
+        source = (
+            f"{'a local build of ' if named[2] else ''}Inspect AI {named[1]}"
+            if named
+            else "an unknown Inspect AI version"
+        )
+        raise InputError(
+            f"This log comes from {source}. "
+            f"Eval Coverage Check {VERSION} supports Inspect AI {_SUPPORTED}. "
+            "Other versions are refused because a wrong count is worse than no count. "
+            "Keep this log and look for a newer release at "
+            "https://github.com/hermes-labs-ai/eval-coverage-check/releases, "
+            "or run the evaluation again with a supported version. "
+            "Exporting the log again does not change its version."
+        )
+    return version
 
 
 def _count(value):
@@ -35,7 +75,10 @@ def _read_eval(data):
         # Inspect resolves repeated member names to the last entry. Decline
         # ambiguous evidence before this can silently select a retry.
         with ZipFile(BytesIO(data)) as archive:
-            members = archive.infolist()
+            # Name an unsupported producer before its samples can fail to parse.
+            members = sorted(
+                archive.infolist(), key=lambda member: member.filename != "header.json"
+            )
             if sum(m.file_size for m in members) > MAX_LOG_BYTES:
                 raise InputError("Expanded .eval archive exceeds 20 MiB.")
             if len(set(archive.namelist())) != len(members):
@@ -54,6 +97,7 @@ def _read_eval(data):
                             raise InputError(
                                 "Invalidated Inspect logs are unsupported."
                             )
+                        _require_supported(item)
                     # The model can coerce booleans or strings to integers.
                     if member.filename.startswith("samples/") and (
                         type(item.get("id")) not in (int, str)
@@ -116,10 +160,8 @@ def inspect_log(data: bytes, planned: list, scorer: str, *, native=False) -> dic
     log = _object(
         _read_eval(data) if native else parse_input(data, native=True), "Inspect log"
     )
-    spec = _object(log.get("eval"), "Inspect eval")
-    version = _object(spec.get("packages"), "Inspect packages").get("inspect_ai")
-    if log.get("version") != 2 or version not in _VERSIONS:
-        raise InputError("Expected log format 2 from Inspect AI 0.3.295 or 0.3.297.")
+    version = _require_supported(log)
+    spec = log["eval"]
     if log.get("invalidated", False) is not False:
         raise InputError("Invalidated Inspect logs are unsupported.")
     samples = log.get("samples")

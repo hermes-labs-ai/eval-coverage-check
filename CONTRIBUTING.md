@@ -10,12 +10,12 @@ python -m pip install dist/*.whl
 python -m unittest discover -s tests
 node --test browser/*.test.mjs
 node browser/smoke-demo.mjs
-python -m pip install 'inspect-ai==0.3.297' 'hermes-rubric[inspect]==1.3.1'
+python -m pip install 'inspect-ai==0.3.299' 'hermes-rubric[inspect]==1.3.1'
 python -m unittest discover -s tests
 python examples/inspect_demo.py demo --verify
 ```
 
-For an accounting change add a minimal synthetic case to the differential suite. Check the whole receipt, including cases held or rejected. New producer support needs an independently planned roster and a reproducible export from a named release. Avoid real user data.
+For an accounting change add a minimal synthetic case to the differential suite. Check the whole receipt, including cases held or rejected. New producer support needs an independently planned roster and a reproducible export from a named release. To support another Inspect AI release, add it to both readers, `browser/make-native-fixture.py` and the CI loop over real logs, then run `tests/test_inspect.py` with that release installed. Avoid real user data.
 
 Update both checker versions and regenerate examples/receipt.json on version changes. Run `python browser/build-bundle.py` after changing browser files. Test the ZIP over localhost as described in [browser/README.md](browser/README.md). Keep this repository authoritative. Update the company site's `scripts/sync-eval-coverage.py` digest from the reviewed release ZIP and run it with `--sync PATH_TO_ZIP`. Verify both published downloads against the release hash.
 

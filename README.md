@@ -66,7 +66,7 @@ Or install the base CLI in a Python 3.10+ virtual environment.
 python -m pip install eval-coverage-check==0.4.2
 ```
 
-For native `.eval` files, install the Inspect extra in a separate **Python 3.11+** environment. This pins the official Inspect reader to 0.3.297.
+For native `.eval` files, install the Inspect extra in a separate **Python 3.11+** environment. In 0.4.2 this pins the official Inspect reader to 0.3.297, which reads `.eval` files from 0.3.295 and 0.3.297.
 
 ```sh
 python -m pip install 'eval-coverage-check[inspect]==0.4.2'
@@ -218,7 +218,7 @@ The replay runs lm-eval 0.4.13 twice with `--log_samples`, a synthetic JSON task
 [{"id":"a","epoch":1},{"id":"b","epoch":1}]
 ```
 
-Use the exact scorer key from the log. Choose one attempt per file.
+Use the exact scorer key from the log. Choose one attempt per file. Version 0.4.2 reads logs from Inspect AI 0.3.295 and 0.3.297. Version 0.4.3 adds 0.3.298 and 0.3.299. Any other version exits 2. Until 0.4.3 is on PyPI, check the newer logs with the [browser page](https://hermes-labs-ai.github.io/eval-coverage-check/) or its [ZIP download](https://github.com/hermes-labs-ai/eval-coverage-check/raw/main/browser/eval-coverage-check.zip). Find the version under `eval.packages.inspect_ai` in the log.
 
 **After rescoring, check the names.** In a six-case mock run with Inspect AI 0.3.297, a retry scored only the last case. Appending the same scorer put the new grades under `match` on five cases and `match1` on the last. Counting `match` alone would mix two passes and look complete. See the upstream reports on [retry coverage](https://github.com/UKGovernmentBEIS/inspect_ai/issues/7375) and [score naming](https://github.com/UKGovernmentBEIS/inspect_ai/issues/5863).
 
@@ -274,6 +274,8 @@ Use the [Eval Coverage Check Action](https://github.com/marketplace/actions/eval
 ```
 
 After rescoring, the same key can refer to different scoring passes across samples. [Version 0.3.1](https://github.com/hermes-labs-ai/eval-coverage-check-action/releases/tag/v0.3.1) rejects an ambiguous key before writing a receipt. Keep the original log and use distinct score names or score a separate copy once.
+
+Action v0.3.1 installs checker 0.4.2, which refuses logs from Inspect AI 0.3.298 and 0.3.299. Until 0.4.3 is on PyPI, check those logs with the [browser page](https://hermes-labs-ai.github.io/eval-coverage-check/) or its [ZIP download](https://github.com/hermes-labs-ai/eval-coverage-check/raw/main/browser/eval-coverage-check.zip).
 
 [Try the classroom report](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/classroom#try-the-same-gap-in-github-actions) for a wrong answer, a crash and a missing record. The [workflow](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/.github/workflows/classroom.yml) produces a browser link that lets a reviewer replay the counts without the log. Check whether you can share the counts first.
 
@@ -476,7 +478,7 @@ A release report that shows only the two means, the scored counts and even the o
 
 - [Promptfoo replay](https://github.com/hermes-labs-ai/eval-coverage-check/tree/main/examples/promptfoo) shows one real Echo assertion failure and a separately missing case. It is scoped to that suite.
 - For a custom producer, pass a dictionary matching [schema 1](https://github.com/hermes-labs-ai/eval-coverage-check/blob/main/examples/run.json) to `eval_coverage_check.audit` or save it for `audit`. Supply a run ID, attempt and scorer as strings. Optional `status` is `success`, `started`, `error` or `cancelled`. Omission reports `not_supplied`. Each observed record needs `id`, `epoch`, boolean `error` and one `outcome` of `pass`, `fail`, `scored`, `unscored` or `no_scorer_result`. Split providers, prompts, attempts and scorers before matching. In-memory audit has no source file hash.
-- Inspect log format 2 from 0.3.295 and 0.3.297 only. Full dumps and native archives are limited to 20 MiB each, including expanded archive contents. Plans and normalized files are limited to 2 MiB. Maximum 10,000 planned cases and 10,000 observations, 40 JSON nesting levels. Use positive integer epochs and exact nonblank text or safe integer IDs. Use strings for large identifiers. Negative zero is rejected.
+- Inspect log format 2 from Inspect AI 0.3.295, 0.3.297, 0.3.298 or 0.3.299 only. Each was tested with real logs made with Inspect’s mock model. Version 0.4.2 and earlier refuse logs from 0.3.298 and 0.3.299. Full dumps and native archives are limited to 20 MiB each, including expanded archive contents. Plans and normalized files are limited to 2 MiB. Maximum 10,000 planned cases and 10,000 observations, 40 JSON nesting levels. Use positive integer epochs and exact nonblank text or safe integer IDs. Use strings for large identifiers. Negative zero is rejected.
 - Inputs stay local. No model calls, uploads or service required. An agent with shell access can already request the aggregate JSON and inspect the exit code. A separate MCP server would add a file access boundary without improving that workflow.
 
 ## Source and verification

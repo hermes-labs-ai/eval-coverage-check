@@ -163,6 +163,74 @@ class CliParity(unittest.TestCase):
             with self.subTest(name=name):
                 self.check("audit", "invalid", payload)
 
+    def test_supported_and_refused_producers(self):
+        for version in ("0.3.295", "0.3.297", "0.3.298", "0.3.299"):
+            with self.subTest(version=version):
+                self.check("inspect", "complete", log("C", "I", 1, "C", version=version), PLAN)
+        newest = log("C", "I", "I", "C", version="0.3.299")
+        for version in ("0.3.296", "0.3.300", "PRIVATE", "0.3.299\n", None, ["0.3.299"]):
+            with self.subTest(version=version):
+                refused = log("C", "I", "I", "C", version=version)
+                self.check("inspect", "invalid", refused, PLAN)
+                self.check("pair", "invalid", newest, refused, PLAN)
+
+    def test_refusals_match_in_python_node_and_the_page(self):
+        """One text on every route, and never a private label from the log."""
+        unknown = "This log comes from an unknown Inspect AI version. "
+        local = "This log comes from a local build of Inspect AI "
+        cases = [
+            ({"version": "0.3.296"}, "This log comes from Inspect AI 0.3.296. "),
+            ({"version": "0.3.300"}, "This log comes from Inspect AI 0.3.300. "),
+            ({"format": 3}, "Expected Inspect log format 2. This log has format 3."),
+            ({"format": "PRIVATE"}, "Expected Inspect log format 2. This log has format unknown."),
+            ({"version": "0.3.299rc1"}, "This log comes from Inspect AI 0.3.299rc1. "),
+            ({"version": "0.3.299+PRIVATE"}, local + "0.3.299. "),
+            ({"version": "0.3.299+PRIVATE\r\u2028"}, local + "0.3.299. "),
+            ({"version": "0.3.300.dev1+PRIVATE"}, local + "0.3.300.dev1. "),
+        ] + [
+            ({"version": version}, unknown)
+            for version in (
+                "0.3.299PRIVATE", "0.3.299 PRIVATE", "PRIVATE", "0.3.299\n", None, ["0.3.299"],
+            )
+        ]
+        page = Path(__file__).with_name("page_message.mjs")
+        python = [sys.executable, "-m", "eval_coverage_check"]
+
+        def output(*command):
+            return subprocess.run(
+                [str(part) for part in command],
+                capture_output=True, text=True, check=False, timeout=15,
+            )
+
+        with tempfile.TemporaryDirectory() as directory:
+            plan, good, bad = (Path(directory) / name for name in ("plan", "good", "bad"))
+            plan.write_bytes(encode(PLAN))
+            good.write_bytes(encode(log("C", "I", "I", "C", version="0.3.299")))
+            shown = output("node", page, plan, SCORER, good)
+            self.assertEqual(shown.stdout, "RESULT Score evidence is complete.\n")
+            for change, expected in cases:
+                data = log("C", "I", "I", "C", version=change.get("version", "0.3.299"))
+                data["version"] = change.get("format", 2)
+                bad.write_bytes(encode(data))
+                with self.subTest(change=change):
+                    cli = output(*python, "inspect", bad, plan, SCORER)
+                    node = output("node", BROWSER / "check-inspect.mjs", bad, plan, SCORER)
+                    shown = output("node", page, plan, SCORER, bad)
+                    prefix = "Coverage input rejected: "
+                    self.assertTrue(cli.stderr.startswith(prefix + expected), cli.stderr)
+                    self.assertEqual(cli.stderr, node.stderr)
+                    self.assertEqual(cli.stderr, prefix + shown.stdout)
+                    outputs = [cli, node, shown]
+                    for before, after in ((bad, good), (good, bad)):
+                        outputs += [
+                            output(*python, "pair", before, after, plan, SCORER),
+                            output("node", BROWSER / "check-pair.mjs", before, after, plan, SCORER),
+                            output("node", page, plan, SCORER, before, after),
+                        ]
+                    for result in outputs:
+                        self.assertIn(expected.strip(), result.stdout + result.stderr)
+                        self.assertNotIn("PRIVATE", result.stdout + result.stderr)
+
     def test_numeric_and_absent_scores(self):
         self.check("inspect", "complete", log(0, 1, 4.5, 10), PLAN)
         data = log(float("nan"), 9, 0)
